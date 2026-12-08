@@ -1,0 +1,27 @@
+/* =============================================================
+   cart.css — Cart Page Styles
+   ============================================================= */
+
+/* ── Cart table ─────────────────────────────────────────────── */
+.table-cc td,
+.table-cc th {
+    vertical-align: middle;
+    padding: 0.75rem 1rem;
+}
+
+/* ── Quantity controls ──────────────────────────────────────── */
+.cart-qty-form {
+    display: inline;
+}
+
+/* ── Summary card ───────────────────────────────────────────── */
+.cart-summary {
+    position: sticky;
+    top: 80px;
+}
+
+@media (max-width: 991.98px) {
+    .cart-summary {
+        position: static;
+    }
+}

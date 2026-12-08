@@ -1,0 +1,185 @@
+/* =============================================================
+   main.css — Chingu Chikin Global Styles & Bootstrap Overrides
+   Brand palette:
+     Red    #d32f2f   (primary CTAs, navbar, badges)
+     Gold   #f9a825   (prices, highlights)
+     Dark   #212529   (body text)
+     Muted  #6c757d   (secondary text)
+   ============================================================= */
+
+/* ── Google Fonts ───────────────────────────────────────────── */
+@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;600;700;900&family=Inter:wght@400;500;600&display=swap');
+
+/* ── CSS Custom Properties ──────────────────────────────────── */
+:root {
+    --cc-red:         #d32f2f;
+    --cc-red-dark:    #b71c1c;
+    --cc-red-light:   #ef5350;
+    --cc-gold:        #f9a825;
+    --cc-gold-dark:   #f57f17;
+    --cc-bg:          #ffffff;
+    --cc-surface:     #f8f9fa;
+    --cc-border:      #dee2e6;
+    --cc-text:        #212529;
+    --cc-muted:       #6c757d;
+    --cc-card-shadow: 0 2px 8px rgba(0, 0, 0, 0.09);
+    --cc-font-brand:  'Noto Sans KR', system-ui, sans-serif;
+    --cc-font-body:   'Inter', system-ui, sans-serif;
+}
+
+/* ── Base ───────────────────────────────────────────────────── */
+body {
+    font-family: var(--cc-font-body);
+    color: var(--cc-text);
+    background-color: var(--cc-bg);
+}
+
+h1, h2, h3, h4, h5, h6,
+.cc-brand-logo,
+.cc-brand-tagline,
+.navbar-brand {
+    font-family: var(--cc-font-brand);
+}
+
+/* ── Brand CTA Button ───────────────────────────────────────── */
+.btn-cc-primary {
+    background-color: var(--cc-red);
+    border-color: var(--cc-red);
+    color: #fff;
+    transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.btn-cc-primary:hover,
+.btn-cc-primary:focus {
+    background-color: var(--cc-red-dark);
+    border-color: var(--cc-red-dark);
+    color: #fff;
+}
+
+.btn-cc-primary:active {
+    background-color: var(--cc-red-dark);
+    border-color: var(--cc-red-dark);
+}
+
+.btn-cc-outline {
+    color: var(--cc-red);
+    border-color: var(--cc-red);
+    background: transparent;
+}
+
+.btn-cc-outline:hover {
+    background-color: var(--cc-red);
+    color: #fff;
+}
+
+/* ── Links ──────────────────────────────────────────────────── */
+.cc-link {
+    color: var(--cc-red);
+    text-decoration: none;
+}
+
+.cc-link:hover {
+    color: var(--cc-red-dark);
+    text-decoration: underline;
+}
+
+/* ── Price / Gold Highlight ─────────────────────────────────── */
+.cc-price {
+    color: var(--cc-gold-dark);
+    font-weight: 700;
+}
+
+.cc-badge-price {
+    background-color: var(--cc-gold);
+    color: #212529;
+    font-weight: 700;
+}
+
+/* ── Navbar ─────────────────────────────────────────────────── */
+.navbar-cc {
+    background-color: var(--cc-red);
+}
+
+.navbar-cc .navbar-brand,
+.navbar-cc .nav-link,
+.navbar-cc .navbar-toggler-icon {
+    color: #fff !important;
+}
+
+.navbar-cc .nav-link:hover {
+    color: var(--cc-gold) !important;
+}
+
+.navbar-cc .nav-link.active {
+    color: var(--cc-gold) !important;
+    font-weight: 600;
+}
+
+.navbar-cc .navbar-toggler {
+    border-color: rgba(255, 255, 255, 0.5);
+}
+
+/* ── Auth Pages ─────────────────────────────────────────────── */
+.cc-auth-bg {
+    background-color: var(--cc-surface);
+}
+
+.cc-auth-card {
+    border: none;
+    border-radius: 0.75rem;
+}
+
+.cc-auth-card .form-control:focus {
+    border-color: var(--cc-red);
+    box-shadow: 0 0 0 0.2rem rgba(211, 47, 47, 0.2);
+}
+
+/* ── Brand Logo (Auth pages) ────────────────────────────────── */
+.cc-brand-logo {
+    font-size: 1.75rem;
+    font-weight: 900;
+    color: var(--cc-red);
+    letter-spacing: -0.5px;
+}
+
+.cc-brand-tagline {
+    font-size: 0.85rem;
+    color: var(--cc-muted);
+    margin-bottom: 0;
+}
+
+/* ── Badges (order status) ──────────────────────────────────── */
+.badge-status-pending    { background-color: #fd7e14; color: #fff; }
+.badge-status-preparing  { background-color: #0d6efd; color: #fff; }
+.badge-status-ready      { background-color: #198754; color: #fff; }
+.badge-status-completed  { background-color: #6c757d; color: #fff; }
+.badge-status-cancelled  { background-color: #dc3545; color: #fff; }
+
+/* ── Alerts — Bootstrap override for danger border ─────────── */
+.alert-danger {
+    border-left: 4px solid var(--cc-red);
+}
+
+/* ── Cards ──────────────────────────────────────────────────── */
+.cc-card {
+    border: 1px solid var(--cc-border);
+    border-radius: 0.75rem;
+    box-shadow: var(--cc-card-shadow);
+    transition: box-shadow 0.15s ease;
+}
+
+.cc-card:hover {
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.13);
+}
+
+/* ── Tables ─────────────────────────────────────────────────── */
+.table-cc thead th {
+    background-color: var(--cc-red);
+    color: #fff;
+    border-color: var(--cc-red-dark);
+}
+
+/* ── Responsive utility ─────────────────────────────────────── */
+@media (max-width: 575.98px) {
+    .cc-brand-logo { font-size: 1.4rem; }
+}

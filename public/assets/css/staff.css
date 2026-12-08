@@ -1,0 +1,30 @@
+/* =============================================================
+   staff.css — Staff Dashboard Styles
+   ============================================================= */
+
+.staff-order-card {
+    transition: box-shadow 0.15s;
+}
+
+.staff-order-card:hover {
+    box-shadow: 0 4px 16px rgba(211, 47, 47, 0.15);
+}
+
+.nav-tabs .nav-link {
+    color: var(--cc-text);
+}
+
+.nav-tabs .nav-link.active {
+    color: var(--cc-red);
+    border-bottom-color: var(--cc-red);
+    font-weight: 600;
+}
+
+@media (max-width: 575.98px) {
+    .card-footer {
+        flex-direction: column;
+    }
+    .card-footer .btn {
+        width: 100%;
+    }
+}
