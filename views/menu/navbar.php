@@ -4,20 +4,7 @@ $accountLabel = $user['name'] ?? 'My Account';
 $cartCount = array_sum(array_column($_SESSION['cart'] ?? [], 'quantity'));
 ?>
 <header class="site-header">
-    <a class="brand" href="<?= e(base_url('')) ?>">
-        <?php if (is_file($imageDir . 'brand-mascots.png') && is_file($imageDir . 'brand-wordmark.png')): ?>
-            <span class="brand-art brand-mascots">
-                <img src="<?= e($asset('images/brand-mascots.png')) ?>" alt="" width="1942" height="809">
-            </span>
-            <span class="brand-art brand-wordmark">
-                <img src="<?= e($asset('images/brand-wordmark.png')) ?>" alt="Chingu Chikin" width="2105" height="747">
-            </span>
-        <?php elseif (is_file($imageDir . 'logo.png')): ?>
-            <img src="<?= e($asset('images/logo.png')) ?>" alt="Chingu Chikin">
-        <?php else: ?>
-            Chingu Chikin
-        <?php endif; ?>
-    </a>
+    <?php require __DIR__ . '/brand.php'; ?>
     <nav aria-label="Main navigation" class="site-links">
         <a href="#menu" aria-current="page">Menu</a>
         <a href="<?= e(base_url('orders/history')) ?>">My Orders</a>
