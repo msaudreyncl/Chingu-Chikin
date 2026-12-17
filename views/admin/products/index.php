@@ -4,7 +4,7 @@
  */
 $pageTitle = 'Products';
 $extraCss  = ['public/assets/css/admin.css'];
-require __DIR__ . '/../../layouts/header.php';
+require __DIR__ . '/../../layouts/admin_header.php';
 ?>
 <?php if ($msg = flash('success')): ?><div class="alert alert-success"><?= e($msg) ?></div><?php endif; ?>
 <?php if ($msg = flash('error')): ?><div class="alert alert-danger"><?= e($msg) ?></div><?php endif; ?>
@@ -55,4 +55,4 @@ require __DIR__ . '/../../layouts/header.php';
         </table>
     </div>
 </div>
-<?php require __DIR__ . '/../../layouts/footer.php'; ?>
+<?php require __DIR__ . '/../../layouts/admin_footer.php'; ?>

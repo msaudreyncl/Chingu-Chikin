@@ -24,11 +24,28 @@ class AdminController
     public function dashboard(): void
     {
         Auth::requireRole('admin');
-        $today     = date('Y-m-d');
-        $summary   = Order::getSummary($today, $today);
-        $products  = Product::getAll();
-        $activeOrders = Order::getAllWithFilters(['status' => 'pending']);
-        $preparingOrders = Order::getAllWithFilters(['status' => 'preparing']);
+        $today = date('Y-m-d');
+        $weekStart = date('Y-m-d', strtotime('-6 days'));
+        $summary = Order::getSummary($today, $today);
+        $products = Product::getAll();
+        $queue = array_merge(
+            Order::getAllWithFilters(['status' => 'pending']),
+            Order::getAllWithFilters(['status' => 'preparing']),
+            Order::getAllWithFilters(['status' => 'ready'])
+        );
+        usort($queue, static fn (array $a, array $b): int =>
+            [$a['created_at'], $a['order_id']] <=> [$b['created_at'], $b['order_id']]
+        );
+        $weeklyTrend = Order::getWeeklyTrend(6);
+        if ($weeklyTrend) {
+            $revenueByDay = array_column($weeklyTrend, 'revenue', 'day');
+            $weeklyTrend = [];
+            for ($offset = 6; $offset >= 0; $offset--) {
+                $day = date('Y-m-d', strtotime("-{$offset} days"));
+                $weeklyTrend[] = ['day' => $day, 'revenue' => $revenueByDay[$day] ?? 0];
+            }
+        }
+        $topProducts = Order::getTopProducts($weekStart, $today, 5);
 
         require __DIR__ . '/../views/admin/dashboard.php';
     }
@@ -352,6 +369,9 @@ class AdminController
             flash('success', 'Order status updated.');
         } else {
             flash('error', 'The selected status is unavailable. Record cash payment before completing pickup.');
+        }
+        if (($_POST['return_to'] ?? '') === 'dashboard') {
+            redirect(base_url('admin'));
         }
         redirect(base_url('admin/orders/detail') . '?id=' . $id);
     }

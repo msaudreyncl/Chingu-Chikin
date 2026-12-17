@@ -215,7 +215,7 @@ class Order
     {
         $pdo  = Database::getConnection();
         $stmt = $pdo->prepare(
-            'SELECT p.name AS product_name,
+            'SELECT p.name AS product_name, p.image_path,
                     SUM(oi.quantity) AS total_qty,
                     SUM(oi.line_total) AS total_revenue
              FROM order_items oi
@@ -224,7 +224,7 @@ class Order
              INNER JOIN orders o ON o.order_id = oi.order_id
              WHERE o.created_at BETWEEN :from AND :to
                AND o.status = \'completed\'
-             GROUP BY p.product_id, p.name
+             GROUP BY p.product_id, p.name, p.image_path
              ORDER BY total_qty DESC
              LIMIT :lim'
         );

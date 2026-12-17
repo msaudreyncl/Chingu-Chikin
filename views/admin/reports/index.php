@@ -1,6 +1,6 @@
 <?php
 $pageTitle = 'Sales Reports'; $extraCss = ['public/assets/css/admin.css']; $extraJs = ['public/assets/js/admin.js'];
-require __DIR__ . '/../../layouts/header.php';
+require __DIR__ . '/../../layouts/admin_header.php';
 ?>
 <div class="d-flex justify-content-between align-items-center mb-4">
     <h1 class="fw-bold mb-0">Sales Reports</h1>
@@ -101,4 +101,4 @@ require __DIR__ . '/../../layouts/header.php';
 var CC_WEEKLY_TREND   = <?= json_encode(array_values($weeklyTrend), JSON_HEX_TAG | JSON_INVALID_UTF8_SUBSTITUTE | JSON_THROW_ON_ERROR) ?>;
 var CC_TOP_PRODUCTS   = <?= json_encode(array_values($topProducts), JSON_HEX_TAG | JSON_INVALID_UTF8_SUBSTITUTE | JSON_THROW_ON_ERROR) ?>;
 </script>
-<?php require __DIR__ . '/../../layouts/footer.php'; ?>
+<?php require __DIR__ . '/../../layouts/admin_footer.php'; ?>
