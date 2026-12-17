@@ -1,0 +1,135 @@
+.checkout-page {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+    min-height: 100dvh;
+}
+
+.co {
+    --co-red: var(--chingu-red);
+    --co-red-deep: var(--deep-red);
+    --co-red-tint: #fdebec;
+    --co-yellow: var(--golden-yellow);
+    --co-cream: var(--warm-cream);
+    --co-ink: var(--charcoal);
+    --co-muted: var(--gray);
+    --co-line: var(--border);
+    --co-field: #ebd9cd;
+    --co-head: var(--font-heading);
+    flex: 1 0 auto;
+    padding-top: 24px;
+    color: var(--co-ink);
+    padding-bottom: 48px;
+}
+
+.co-title {
+    font-family: var(--co-head); font-weight: 800; letter-spacing: -.03em;
+    font-size: clamp(2rem, 4.5vw, 2.7rem); line-height: 1.05; margin: 8px 0 28px;
+    position: relative; padding-bottom: 12px; display: inline-block;
+}
+.co-title::after {
+    content: ""; position: absolute; left: 0; bottom: 0; width: 56px; height: 5px;
+    border-radius: 5px; background: var(--co-yellow);
+}
+
+.co-flash {
+    display: flex; align-items: center; gap: 10px; border: 0; border-radius: 16px;
+    padding: 14px 18px; margin-bottom: 16px; font-weight: 600; background: var(--co-red-tint); color: var(--co-red-deep);
+}
+.co-flash > span { flex: 1; }
+
+
+/* ---------- Form ---------- */
+.co-grid { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: clamp(20px, 4vw, 48px); }
+.co-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.co-form {
+    background: #fff; border: 1px solid var(--co-line); border-radius: 24px; padding: 8px 28px 28px;
+    box-shadow: 0 1px 2px rgba(120, 70, 40, .05), 0 6px 20px rgba(120, 70, 40, .05);
+}
+.co-section { padding: 22px 0; border-bottom: 1px solid var(--co-line); }
+.co-section:last-of-type { border-bottom: 0; }
+.co-h { font-family: var(--co-head); font-weight: 800; font-size: 1.15rem; margin: 0 0 14px; }
+.co-label { display: block; font-weight: 600; font-size: .92rem; margin-bottom: 6px; }
+.co-req { color: var(--co-red); }
+.co-opt { color: var(--co-muted); font-weight: 400; }
+
+.co .form-control, .co .form-select {
+    width: 100%; font: inherit; color: inherit;
+    border: 2px solid var(--co-field); border-radius: 14px; padding: .7rem .95rem; background-color: #fff;
+}
+.co textarea.form-control { resize: vertical; }
+.co .form-control:focus, .co .form-select:focus {
+    border-color: var(--co-yellow); box-shadow: 0 0 0 .25rem rgba(255, 193, 7, .35); outline: 0;
+}
+.co .form-control.is-invalid, .co .form-select.is-invalid { border-color: var(--co-red); }
+.co .invalid-feedback { margin-top: 6px; font-size: .875rem; color: var(--co-red-deep); font-weight: 600; }
+
+/* Pickup type cards: real radios stay in the DOM, labels are the visible cards */
+.co-choices { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.co-choice { position: relative; }
+.co-choice-radio { position: absolute; width: 1px; height: 1px; opacity: 0; }
+.co-choice label {
+    display: flex; flex-direction: column; gap: 2px; height: 100%; cursor: pointer;
+    padding: 14px 18px; border: 2px solid var(--co-field); border-radius: 16px; background: #fff;
+}
+.co-choice-title { font-family: var(--co-head); font-weight: 800; }
+.co-choice-sub { font-size: .85rem; color: var(--co-muted); }
+.co-choice input:checked + label { border-color: var(--co-red); background: var(--co-red-tint); }
+.co-choice input:checked + label .co-choice-sub { color: var(--co-red-deep); }
+.co-choice input:focus-visible + label { outline: 3px solid var(--co-yellow); outline-offset: 2px; }
+@media (max-width: 479.98px) { .co-choices { grid-template-columns: 1fr; } }
+
+.co-schedule { margin-top: 16px; padding: 16px; border-radius: 16px; background: var(--co-cream); }
+
+.co-btn {
+    display: flex; align-items: center; justify-content: center; width: 100%;
+    margin-top: 10px; padding: 16px 24px; border: 0; border-radius: 999px;
+    background: var(--co-red); color: #fff; cursor: pointer;
+    font-family: var(--co-head); font-weight: 800; font-size: 1.1rem;
+}
+.co-btn:hover { background: var(--co-red-deep); }
+.co-btn:focus-visible { outline: 3px solid var(--co-yellow); outline-offset: 2px; }
+
+/* ---------- Summary ---------- */
+.co-summary {
+    position: sticky; top: 24px;
+    background: #fff; border: 1px solid var(--co-line); border-radius: 24px; padding: 24px;
+    box-shadow: 0 1px 2px rgba(120, 70, 40, .05), 0 10px 30px rgba(120, 70, 40, .08);
+}
+@media (max-width: 991.98px) {
+    .co-grid { grid-template-columns: minmax(0, 1fr); }
+    .co-summary { position: static; }
+}
+
+.co-sum-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 14px; }
+.co-sum-title { font-family: var(--co-head); font-weight: 800; font-size: 1.2rem; margin: 0; }
+.co-edit { color: var(--co-red); font-weight: 700; font-size: .9rem; text-decoration: none; }
+.co-edit:hover { text-decoration: underline; }
+
+.co-items { list-style: none; margin: 0 0 16px; padding: 0 0 16px; border-bottom: 1px dashed var(--co-field); display: grid; gap: 14px; }
+.co-items li { display: flex; align-items: flex-start; gap: 12px; }
+.co-qty-badge {
+    flex: none; min-width: 38px; text-align: center; padding: 3px 0; border-radius: 10px;
+    background: var(--co-cream); font-weight: 800; font-size: .85rem; font-variant-numeric: tabular-nums;
+}
+.co-item-info { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.co-item-name { font-weight: 700; line-height: 1.25; }
+.co-item-var { color: var(--co-muted); font-size: .86rem; }
+.co .cc-price { color: var(--co-ink); }
+.co-item-price { font-weight: 700; font-variant-numeric: tabular-nums; }
+
+.co-row { display: flex; justify-content: space-between; gap: 12px; color: var(--co-muted); }
+.co-grand { align-items: baseline; margin: 12px 0 18px; padding-top: 12px; border-top: 1px dashed var(--co-field); color: var(--co-ink); font-weight: 700; }
+.co-grand strong { font-family: var(--co-head); font-weight: 800; font-size: 1.9rem; letter-spacing: -.02em; }
+
+.co-pay {
+    display: flex; gap: 12px; align-items: flex-start; padding: 14px 16px;
+    border-radius: 16px; background: var(--co-cream); font-size: .92rem;
+}
+.co-pay svg { width: 20px; height: 20px; flex: none; margin-top: 2px; color: var(--co-red); }
+
+@media (max-width: 575.98px) {
+    .co-form { padding: 4px 18px 20px; }
+    .co-fields { grid-template-columns: minmax(0, 1fr); }
+}
+@media (prefers-reduced-motion: reduce) { .co * { transition: none !important; animation: none !important; } }

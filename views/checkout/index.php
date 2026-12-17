@@ -1,139 +1,160 @@
 <?php
-/**
- * views/checkout/index.php
- */
-
-$pageTitle = 'Checkout';
-$extraCss  = [];
-$extraJs   = ['public/assets/js/pickup-time.js'];
-
-require __DIR__ . '/../layouts/header.php';
+$asset = static fn (string $file): string => base_url('public/assets/' . $file);
+$imageDir = __DIR__ . '/../../public/assets/images/';
+$menuHref = base_url() . '#menu';
+require __DIR__ . '/../menu/icons.php';
 
 $cart     = $_SESSION['cart'] ?? [];
 $subtotal = 0.0;
+$count    = 0;
 foreach ($cart as $item) {
     $subtotal += (float) $item['line_total'];
+    $count    += (int) $item['quantity'];
 }
-
-$total = $subtotal;
 ?>
 
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Checkout | Chingu Chikin</title>
+    <link rel="stylesheet" href="<?= e($asset('css/storefront.css')) ?>">
+    <link rel="stylesheet" href="<?= e($asset('css/checkout.css')) ?>">
+    <script src="<?= e($asset('js/pickup-time.js')) ?>" defer></script>
+</head>
+<body class="checkout-page">
+<?php require __DIR__ . '/../menu/navbar.php'; ?>
+<main class="co store-container">
+
 <?php if ($msg = flash('error')): ?>
-    <div class="alert alert-danger alert-dismissible fade show" role="alert">
-        <?= e($msg) ?>
-        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    <div class="co-flash" role="alert">
+        <span><?= e($msg) ?></span>
     </div>
 <?php endif; ?>
 
-<h1 class="fw-bold mb-4">Checkout</h1>
+<h1 class="co-title">Checkout</h1>
 
-<div class="row g-4">
-    <!-- Pickup details form -->
-    <div class="col-lg-7">
-        <div class="card cc-card">
-            <div class="card-header fw-semibold">Pickup Details</div>
-            <div class="card-body">
-                <form method="POST" action="<?= e(base_url('orders/place-order')) ?>">
-                    <?= csrf_field() ?>
+<div class="co-grid">
+    <!-- Pickup details -->
+    <div class="co-pickup">
+        <form method="POST" action="<?= e(base_url('orders/place-order')) ?>" id="checkoutForm" class="co-form">
+            <?= csrf_field() ?>
 
-                    <div class="mb-3">
-                        <label class="form-label fw-semibold">Pickup Name <span class="text-danger">*</span></label>
-                        <input type="text" name="pickup_name" class="form-control<?= invalid_class($formErrors, 'pickup_name') ?>"
+            <!-- Who -->
+            <section class="co-section">
+                <h2 class="co-h">Who’s picking up?</h2>
+                <div class="co-fields">
+                    <div>
+                        <label class="co-label" for="pickupName">Name <span class="co-req" aria-hidden="true">*</span></label>
+                        <input type="text" id="pickupName" name="pickup_name" autocomplete="name"
+                               class="form-control<?= invalid_class($formErrors, 'pickup_name') ?>"
                                value="<?= e($old['pickup_name'] ?? $user['name']) ?>" required>
                         <?= field_feedback($formErrors, 'pickup_name') ?>
                     </div>
-
-                    <div class="mb-3">
-                        <label class="form-label fw-semibold">Contact Number <span class="text-danger">*</span></label>
-                        <input type="text" name="pickup_contact" class="form-control<?= invalid_class($formErrors, 'pickup_contact') ?>"
+                    <div>
+                        <label class="co-label" for="pickupContact">Contact number <span class="co-req" aria-hidden="true">*</span></label>
+                        <input type="tel" id="pickupContact" name="pickup_contact" autocomplete="tel" inputmode="tel"
+                               class="form-control<?= invalid_class($formErrors, 'pickup_contact') ?>"
                                value="<?= e($old['pickup_contact'] ?? '') ?>" placeholder="09XXXXXXXXX" required>
                         <?= field_feedback($formErrors, 'pickup_contact') ?>
                     </div>
+                </div>
+            </section>
 
-                    <div class="mb-3">
-                        <label class="form-label fw-semibold">Pickup Type</label>
-                        <div class="d-flex gap-3">
-                            <div class="form-check">
-                                <input class="form-check-input" type="radio" name="pickup_type"
-                                       id="pickupAsap" value="asap" <?= ($old['pickup_type'] ?? 'asap') !== 'scheduled' ? 'checked' : '' ?>>
-                                <label class="form-check-label" for="pickupAsap">
-                                    ASAP (as soon as ready)
-                                </label>
-                            </div>
-                            <div class="form-check">
-                                <input class="form-check-input" type="radio" name="pickup_type"
-                                       id="pickupScheduled" value="scheduled" <?= ($old['pickup_type'] ?? '') === 'scheduled' ? 'checked' : '' ?>>
-                                <label class="form-check-label" for="pickupScheduled">
-                                    Schedule pickup
-                                </label>
-                            </div>
+            <!-- When -->
+            <section class="co-section">
+                <h2 class="co-h">When do you want it?</h2>
+                <div class="co-choices" role="radiogroup" aria-label="Pickup type">
+                    <div class="co-choice">
+                        <input class="co-choice-radio" type="radio" name="pickup_type" id="pickupAsap" value="asap"
+                               <?= ($old['pickup_type'] ?? 'asap') !== 'scheduled' ? 'checked' : '' ?>>
+                        <label for="pickupAsap">
+                            <span class="co-choice-title">As soon as ready</span>
+                            <span class="co-choice-sub">Pick up once your order is ready</span>
+                        </label>
+                    </div>
+                    <div class="co-choice">
+                        <input class="co-choice-radio" type="radio" name="pickup_type" id="pickupScheduled" value="scheduled"
+                               <?= ($old['pickup_type'] ?? '') === 'scheduled' ? 'checked' : '' ?>>
+                        <label for="pickupScheduled">
+                            <span class="co-choice-title">Schedule pickup</span>
+                            <span class="co-choice-sub">Pick a date and time</span>
+                        </label>
+                    </div>
+                </div>
+                <?= field_feedback($formErrors, 'pickup_type') ?>
+
+                <!-- Scheduled pickup date/time (shown by pickup-time.js) -->
+                <div id="scheduledPickupSection" style="display:none;" class="co-schedule">
+                    <div class="co-fields">
+                        <div>
+                            <label class="co-label" for="pickupDateSelect">Pickup date</label>
+                            <select name="pickup_date" id="pickupDateSelect" data-previous="<?= e($old['pickup_date'] ?? '') ?>"
+                                    class="form-select<?= invalid_class($formErrors, 'pickup_date') ?>">
+                                <option value="">Select a date</option>
+                            </select>
+                            <?= field_feedback($formErrors, 'pickup_date') ?>
+                        </div>
+                        <div>
+                            <label class="co-label" for="pickupTimeSelect">Pickup time</label>
+                            <select name="pickup_time" id="pickupTimeSelect" data-previous="<?= e($old['pickup_time'] ?? '') ?>"
+                                    class="form-select<?= invalid_class($formErrors, 'pickup_time') ?>">
+                                <option value="">Select a time</option>
+                            </select>
+                            <?= field_feedback($formErrors, 'pickup_time') ?>
                         </div>
                     </div>
+                </div>
+            </section>
 
-                    <?= field_feedback($formErrors, 'pickup_type') ?>
-                    <!-- Scheduled pickup date/time (shown by JS) -->
-                    <div id="scheduledPickupSection" style="display:none;" class="mb-3">
-                        <div class="row g-2">
-                            <div class="col-md-6">
-                                <label class="form-label fw-semibold">Pickup Date</label>
-                                <select name="pickup_date" id="pickupDateSelect" data-previous="<?= e($old['pickup_date'] ?? '') ?>" class="form-select<?= invalid_class($formErrors, 'pickup_date') ?>">
-                                    <option value="">— Select date —</option>
-                                </select>
-                                <?= field_feedback($formErrors, 'pickup_date') ?>
-                            </div>
-                            <div class="col-md-6">
-                                <label class="form-label fw-semibold">Pickup Time</label>
-                                <select name="pickup_time" id="pickupTimeSelect" data-previous="<?= e($old['pickup_time'] ?? '') ?>" class="form-select<?= invalid_class($formErrors, 'pickup_time') ?>">
-                                    <option value="">— Select time —</option>
-                                </select>
-                                <?= field_feedback($formErrors, 'pickup_time') ?>
-                            </div>
-                        </div>
-                    </div>
+            <!-- Notes -->
+            <section class="co-section">
+                <h2 class="co-h">Anything we should know?</h2>
+                <label class="co-label" for="orderNotes">Order notes <span class="co-opt">(optional)</span></label>
+                <textarea id="orderNotes" name="notes" rows="3"
+                          class="form-control<?= invalid_class($formErrors, 'notes') ?>"
+                          placeholder="Extra sauce, no spice, utensils…"><?= e($old['notes'] ?? '') ?></textarea>
+                <?= field_feedback($formErrors, 'notes') ?>
+            </section>
 
-                    <div class="mb-3">
-                        <label class="form-label">Order Notes (optional)</label>
-                        <textarea name="notes" class="form-control<?= invalid_class($formErrors, 'notes') ?>" rows="2"
-                                  placeholder="Any special instructions…"><?= e($old['notes'] ?? '') ?></textarea>
-                        <?= field_feedback($formErrors, 'notes') ?>
-                    </div>
-
-                    <button type="submit" class="btn btn-cc-primary btn-lg w-100">
-                        Place Order — <?= format_currency($total) ?>
-                    </button>
-                </form>
-            </div>
-        </div>
+            <button type="submit" class="co-btn">Place order · <?= format_currency($subtotal) ?></button>
+        </form>
     </div>
 
     <!-- Order summary -->
-    <div class="col-lg-5">
-        <div class="card cc-card">
-            <div class="card-header fw-semibold">Order Summary</div>
-            <div class="card-body">
-                <?php foreach ($cart as $item): ?>
-                    <div class="d-flex justify-content-between mb-2">
-                        <div>
-                            <div class="fw-semibold small"><?= e($item['product_name']) ?></div>
-                            <div class="text-muted small"><?= e($item['variant_label']) ?> × <?= (int) $item['quantity'] ?></div>
-                        </div>
-                        <span class="cc-price"><?= format_currency((float) $item['line_total']) ?></span>
-                    </div>
-                <?php endforeach; ?>
-                <hr>
-                <div class="d-flex justify-content-between mb-1">
-                    <span>Subtotal</span>
-                    <span><?= format_currency($subtotal) ?></span>
-                </div>
-                <hr>
-                <div class="d-flex justify-content-between fs-5 fw-bold">
-                    <span>Total</span>
-                    <span class="cc-price"><?= format_currency($total) ?></span>
-                </div>
-                <p class="text-muted small mt-2 mb-0">Payment: Cash on Pickup</p>
+    <div class="co-summary-column">
+        <aside class="co-summary" aria-label="Order summary">
+            <div class="co-sum-head">
+                <h2 class="co-sum-title">Your order</h2>
+                <a href="<?= e(base_url('cart')) ?>" class="co-edit">Edit cart</a>
             </div>
-        </div>
+
+            <ul class="co-items">
+                <?php foreach ($cart as $item): ?>
+                    <li>
+                        <span class="co-qty-badge"><?= (int) $item['quantity'] ?>×</span>
+                        <div class="co-item-info">
+                            <div class="co-item-name"><?= e($item['product_name']) ?></div>
+                            <div class="co-item-var"><?= e($item['variant_label']) ?></div>
+                        </div>
+                        <span class="cc-price co-item-price"><?= format_currency((float) $item['line_total']) ?></span>
+                    </li>
+                <?php endforeach; ?>
+            </ul>
+
+            <div class="co-row"><span>Subtotal (<?= $count ?> item<?= $count === 1 ? '' : 's' ?>)</span><span><?= format_currency($subtotal) ?></span></div>
+            <div class="co-row co-grand"><span>Total</span><strong class="cc-price"><?= format_currency($subtotal) ?></strong></div>
+
+            <div class="co-pay">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/><path d="M6 12h.01M18 12h.01"/></svg>
+                <span><strong>Cash on pickup.</strong> You pay when you collect your order.</span>
+            </div>
+        </aside>
     </div>
 </div>
 
-<?php require __DIR__ . '/../layouts/footer.php'; ?>
+</main>
+<?php require __DIR__ . '/../menu/footer.php'; ?>
+</body>
+</html>
