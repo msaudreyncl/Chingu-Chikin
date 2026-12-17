@@ -1,125 +1,205 @@
 <?php
-/**
- * views/menu/product.php
- *
- * Product detail page. Variables supplied by MenuController::product():
- *   $product  — product row + variants array
- */
+$asset = static fn (string $file): string => base_url('public/assets/' . $file);
+$imageDir = __DIR__ . '/../../public/assets/images/';
+$menuHref = base_url() . '#menu';
+require __DIR__ . '/icons.php';
 
-$pageTitle = e($product['name']);
-$extraCss  = ['public/assets/css/menu.css'];
-$extraJs   = ['public/assets/js/variant-picker.js'];
-
-require __DIR__ . '/../layouts/header.php';
-
-$user       = current_user();
 $imageSrc   = !empty($product['image_path'])
     ? base_url($product['image_path'])
     : base_url('public/assets/images/placeholder.jpg');
+
+$variants = $product['is_available'] ? $product['variants'] : [];
+
+// ---- Split "6 pcs / Original" into size + flavor ---------------------------
+$split   = true;
+$combinations = [];
+$sizes   = [];   // size label => piece_count (for ordering)
+$flavors = [];   // flavor labels in order of first appearance
+$parts   = [];   // variant_id => [size, flavor]
+
+foreach ($variants as $v) {
+    $bits = array_map('trim', explode(' / ', (string) $v['label'], 2));
+    if (count($bits) !== 2 || $bits[0] === '' || $bits[1] === '') {
+        $split = false;
+        break;
+    }
+    [$size, $flavor] = $bits;
+    if (isset($combinations[$size][$flavor])) {
+        $split = false;
+        break;
+    }
+    $combinations[$size][$flavor] = true;
+    $parts[(int) $v['variant_id']] = [$size, $flavor];
+    if (!isset($sizes[$size])) { $sizes[$size] = (int) ($v['piece_count'] ?? 0); }
+    if (!in_array($flavor, $flavors, true)) { $flavors[] = $flavor; }
+}
+if ($split) {
+    asort($sizes);                 // smallest piece count first
+    $sizeNames = array_keys($sizes);
+}
+
+// Cheapest price per size, used for the "from ₱149" hint on the size cards
+$fromPrice = [];
+if ($split) {
+    foreach ($variants as $v) {
+        $s = $parts[(int) $v['variant_id']][0];
+        $p = (float) $v['base_price'];
+        $fromPrice[$s] = isset($fromPrice[$s]) ? min($fromPrice[$s], $p) : $p;
+    }
+}
+
+$first = $variants[0] ?? null;
+$firstPrice = (float) ($first['base_price'] ?? 0);
+$firstLabel = $first['label'] ?? '';
 ?>
 
-<nav aria-label="breadcrumb" class="mb-3">
-    <ol class="breadcrumb">
-        <li class="breadcrumb-item"><a href="<?= e(base_url('menu')) ?>" class="cc-link">Menu</a></li>
-        <li class="breadcrumb-item"><a href="<?= e(base_url('menu')) ?>?category=<?= (int) $product['category_id'] ?>" class="cc-link"><?= e($product['category_name']) ?></a></li>
-        <li class="breadcrumb-item active"><?= e($product['name']) ?></li>
-    </ol>
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title><?= e($product['name']) ?> | Chingu Chikin</title>
+    <link rel="stylesheet" href="<?= e($asset('css/storefront.css')) ?>">
+    <link rel="stylesheet" href="<?= e($asset('css/product-detail.css')) ?>">
+    <script src="<?= e($asset('js/variant-picker.js')) ?>" defer></script>
+    <script src="<?= e($asset('js/size-flavor-picker.js')) ?>" defer></script>
+</head>
+<body>
+<?php require __DIR__ . '/navbar.php'; ?>
+<main class="pd store-container">
+
+<nav aria-label="Breadcrumb" class="pd-breadcrumb">
+    <a href="<?= e($menuHref) ?>">Menu</a>
+    <span aria-hidden="true">/</span>
+    <a href="<?= e(base_url('menu')) ?>?category=<?= (int) $product['category_id'] ?>#menu"><?= e($product['category_name']) ?></a>
 </nav>
 
 <?php if ($msg = flash('error')): ?>
-    <div class="alert alert-danger alert-dismissible fade show" role="alert">
-        <?= e($msg) ?>
-        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-    </div>
+    <p class="notice" role="alert"><?= e($msg) ?></p>
 <?php endif; ?>
 
-<div class="row g-4">
+<div class="pd-grid">
     <!-- Product image -->
-    <div class="col-md-5">
-        <img src="<?= e($imageSrc) ?>"
-             alt="<?= e($product['name']) ?>"
-             class="img-fluid rounded cc-product-detail-img w-100"
-             onerror="this.src='<?= e(base_url('public/assets/images/placeholder.jpg')) ?>'">
+    <div class="pd-photo">
+        <div class="pd-media">
+            <img src="<?= e($imageSrc) ?>"
+                 alt="<?= e($product['name']) ?>"
+                 class="pd-img"
+                 onerror="this.src='<?= e(base_url('public/assets/images/placeholder.jpg')) ?>'">
+        </div>
     </div>
 
     <!-- Product info + order form -->
-    <div class="col-md-7">
-        <p class="text-muted small mb-1"><?= e($product['category_name']) ?></p>
-        <h1 class="fw-bold mb-2"><?= e($product['name']) ?></h1>
+    <div class="pd-details">
+        <h1 class="pd-title"><?= e($product['name']) ?></h1>
 
         <?php if (!empty($product['description'])): ?>
-            <p class="text-muted mb-3"><?= e($product['description']) ?></p>
+            <p class="pd-desc"><?= e($product['description']) ?></p>
         <?php endif; ?>
 
-        <?php if (empty($product['variants'])): ?>
-            <div class="alert alert-warning">This product is currently unavailable.</div>
+        <?php if (empty($variants)): ?>
+            <div class="notice">This product is currently unavailable.</div>
         <?php else: ?>
             <form method="POST" action="<?= e(base_url('cart/add')) ?>" id="addToCartForm">
                 <?= csrf_field() ?>
-                <input type="hidden" name="product_id" value="<?= (int) $product['product_id'] ?>">
 
-                <!-- Variant selector -->
-                <div class="mb-3">
-                    <label class="form-label fw-semibold">Select Size / Variant</label>
-                    <div class="d-flex flex-wrap gap-2" id="variantGroup">
-                        <?php foreach ($product['variants'] as $i => $variant): ?>
-                            <input type="radio" class="btn-check" name="variant_id"
-                                   id="variant_<?= (int) $variant['variant_id'] ?>"
-                                   value="<?= (int) $variant['variant_id'] ?>"
+                <!-- Real radios: always present, drive the cart + price script -->
+                <fieldset class="pd-field" id="variantGroup">
+                    <legend class="pd-label">Size or variant</legend>
+                    <div class="pd-flat">
+                        <?php foreach ($variants as $i => $variant):
+                            $vid = (int) $variant['variant_id']; ?>
+                            <input type="radio" class="pd-variant" name="variant_id"
+                                   id="variant_<?= $vid ?>"
+                                   value="<?= $vid ?>"
+                                   data-label="<?= e($variant['label']) ?>"
                                    data-price="<?= (float) $variant['base_price'] ?>"
+                                   <?php if ($split): ?>
+                                   data-size="<?= e($parts[$vid][0]) ?>"
+                                   data-flavor="<?= e($parts[$vid][1]) ?>"
+                                   <?php endif; ?>
                                    <?= $i === 0 ? 'checked' : '' ?>>
-                            <label class="btn btn-outline-secondary"
-                                   for="variant_<?= (int) $variant['variant_id'] ?>">
+                            <label class="pd-size" for="variant_<?= $vid ?>">
                                 <strong><?= e($variant['label']) ?></strong>
-                                <span class="cc-price ms-1"><?= format_currency((float) $variant['base_price']) ?></span>
+                                <span class="pd-size-from"><?= format_currency((float) $variant['base_price']) ?></span>
                             </label>
                         <?php endforeach; ?>
                     </div>
-                </div>
+                </fieldset>
+
+                <?php if ($split): ?>
+                    <div id="sizeFlavorPicker" hidden>
+                        <!-- Size -->
+                        <fieldset class="pd-field">
+                            <legend class="pd-label">Size</legend>
+                            <div class="pd-sizes">
+                                <?php foreach ($sizeNames as $sn): ?>
+                                    <button type="button" class="pd-size" aria-pressed="false" data-size="<?= e($sn) ?>">
+                                        <span class="pd-size-name"><?= e($sn) ?></span>
+                                        <span class="pd-size-from">from <?= e(format_currency($fromPrice[$sn])) ?></span>
+                                    </button>
+                                <?php endforeach; ?>
+                            </div>
+                        </fieldset>
+
+                        <!-- Flavor -->
+                        <fieldset class="pd-field">
+                            <legend class="pd-label">Flavor</legend>
+                            <div class="pd-flavors">
+                                <?php foreach ($flavors as $fl): ?>
+                                    <button type="button" class="pd-flavor" aria-pressed="false" data-flavor="<?= e($fl) ?>">
+                                        <span class="pd-flavor-name"><?= e($fl) ?></span>
+                                        <span class="pd-flavor-add"></span>
+                                    </button>
+                                <?php endforeach; ?>
+                            </div>
+                        </fieldset>
+                    </div>
+                <?php endif; ?>
 
                 <!-- Quantity -->
-                <div class="mb-3">
-                    <label class="form-label fw-semibold">Quantity</label>
-                    <div class="input-group" style="max-width: 140px;">
-                        <button type="button" class="btn btn-outline-secondary" id="qtyMinus">−</button>
-                        <input type="number" name="quantity" id="qtyInput"
-                               value="1" min="1" max="20" class="form-control text-center">
-                        <button type="button" class="btn btn-outline-secondary" id="qtyPlus">+</button>
+                <div class="pd-field">
+                    <label class="pd-label" for="qtyInput">Quantity</label>
+                    <div class="pd-qty">
+                        <button type="button" id="qtyMinus" aria-label="Decrease quantity">−</button>
+                        <input type="number" name="quantity" id="qtyInput" value="1" min="1" max="20" inputmode="numeric">
+                        <button type="button" id="qtyPlus" aria-label="Increase quantity">+</button>
                     </div>
                 </div>
 
-                <!-- Selected variant summary -->
-                <div class="mb-3">
-                    <div class="p-3 bg-light rounded">
-                        <div class="d-flex justify-content-between">
-                            <span>Unit price:</span>
-                            <strong class="cc-price" id="displayUnitPrice">
-                                <?= format_currency((float) ($product['variants'][0]['base_price'] ?? 0)) ?>
-                            </strong>
+                <!-- Summary + action (sticks to the bottom of the screen on phones) -->
+                <div class="pd-buy<?= ($user['role'] ?? null) !== 'admin' ? ' pd-buy-sticky' : '' ?>">
+                    <div class="pd-summary">
+                        <div class="pd-selected">
+                            <span class="pd-selected-label">Your pick</span>
+                            <span id="pdSelected"><?= e($firstLabel) ?></span>
                         </div>
-                        <hr class="my-1">
-                        <div class="d-flex justify-content-between fs-5">
-                            <span class="fw-bold">Total:</span>
-                            <strong class="cc-price" id="displayTotal">
-                                <?= format_currency((float) ($product['variants'][0]['base_price'] ?? 0)) ?>
-                            </strong>
+                        <div class="pd-lines">
+                            <span>Unit price <strong class="cc-price" id="displayUnitPrice"><?= format_currency($firstPrice) ?></strong></span>
+                        </div>
+                        <div class="pd-total">
+                            <span>Total</span>
+                            <strong class="cc-price" id="displayTotal" aria-live="polite"><?= format_currency($firstPrice) ?></strong>
                         </div>
                     </div>
-                </div>
 
-                <?php if (($user['role'] ?? null) === 'customer'): ?>
-                    <button type="submit" id="addToCartBtn" class="btn btn-cc-primary btn-lg w-100">
-                        🛒 Add to Cart
-                    </button>
-                <?php elseif (!$user): ?>
-                    <a href="<?= e(base_url('auth/login')) ?>" class="btn btn-cc-primary btn-lg w-100">
-                        Sign In to Order
-                    </a>
-                <?php endif; ?>
+                    <?php if (($user['role'] ?? null) === 'customer'): ?>
+                        <button type="submit" id="addToCartBtn" class="pd-cta">
+                            <?= storefront_icon('shopping-cart') ?>
+                            Add to cart
+                        </button>
+                    <?php elseif (!$user): ?>
+                        <a href="<?= e(base_url('auth/login')) ?>" class="pd-cta">Sign in to order</a>
+                    <?php else: ?>
+                        <p class="pd-note">You're signed in as an administrator. Sign in with a customer account to order.</p>
+                    <?php endif; ?>
+                </div>
             </form>
-
         <?php endif; ?>
     </div>
 </div>
 
-<?php require __DIR__ . '/../layouts/footer.php'; ?>
+</main>
+<?php require __DIR__ . '/footer.php'; ?>
+</body>
+</html>

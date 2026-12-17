@@ -1,0 +1,145 @@
+.pd {
+    --pd-red: var(--chingu-red);
+    --pd-red-deep: var(--deep-red);
+    --pd-red-tint: #fdebec;
+    --pd-yellow: var(--golden-yellow);
+    --pd-cream: var(--warm-cream);
+    --pd-ink: var(--charcoal);
+    --pd-muted: var(--gray);
+    --pd-line: var(--border);
+    --pd-head: var(--font-heading);
+    padding-top: 24px;
+    color: var(--pd-ink);
+    padding-bottom: 40px;
+}
+
+.pd-breadcrumb a { color: var(--pd-red); text-decoration: none; font-weight: 600; }
+
+/* ---------- Image ---------- */
+.pd-media { position: sticky; top: 24px; }
+.pd-img {
+    width: 100%; aspect-ratio: 4 / 3; object-fit: cover; display: block;
+    border-radius: 28px;
+    box-shadow: 0 10px 30px rgba(120, 70, 40, .15);
+}
+@media (max-width: 767.98px) { .pd-media { position: static; } }
+
+/* ---------- Heading ---------- */
+.pd-title {
+    font-family: var(--pd-head); font-weight: 800; letter-spacing: -.03em;
+    font-size: clamp(2rem, 4.5vw, 2.9rem); line-height: 1.05; margin: 14px 0 10px;
+}
+.pd-desc { color: var(--pd-muted); font-size: 1.05rem; max-width: 56ch; margin-bottom: 26px; }
+
+/* ---------- Fields ---------- */
+.pd-field { border: 0; padding: 0; margin: 0 0 24px; min-width: 0; }
+.pd-label {
+    float: none; width: auto; padding: 0;
+    font-family: var(--pd-head); font-weight: 800; font-size: 1.05rem; margin-bottom: 10px;
+    display: block;
+}
+
+/* Size cards */
+.pd-sizes { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 10px; max-width: 460px; }
+.pd-size {
+    appearance: none; text-align: left; cursor: pointer;
+    padding: 12px 16px; border-radius: 16px; background: #fff;
+    border: 2px solid var(--pd-line); color: var(--pd-ink);
+    display: flex; flex-direction: column; gap: 2px;
+}
+.pd-size-name { font-family: var(--pd-head); font-weight: 800; font-size: 1.15rem; }
+.pd-size-from { font-size: .82rem; color: var(--pd-muted); }
+.pd-size[aria-pressed="true"] { border-color: var(--pd-red); background: var(--pd-red-tint); }
+.pd-size[aria-pressed="true"] .pd-size-from { color: var(--pd-red-deep); }
+
+/* Flavor chips */
+.pd-flavors { display: flex; flex-wrap: wrap; gap: 10px; }
+.pd-flavor {
+    appearance: none; cursor: pointer;
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 10px 18px; border-radius: 999px; background: #fff;
+    border: 2px solid var(--pd-line); color: var(--pd-ink);
+    font-weight: 600; font-size: .95rem;
+}
+.pd-flavor-add { font-size: .78rem; font-weight: 700; color: var(--pd-muted); }
+.pd-flavor-add:empty { display: none; }
+.pd-flavor[aria-pressed="true"] { border-color: var(--pd-red); background: var(--pd-red); color: #fff; }
+.pd-flavor[aria-pressed="true"] .pd-flavor-add { color: #FFD9DA; }
+.pd-flavor[disabled] { opacity: .4; cursor: not-allowed; text-decoration: line-through; }
+
+.pd-size:focus-visible, .pd-flavor:focus-visible, .pd-qty button:focus-visible,
+.pd-qty input:focus-visible, .pd-cta:focus-visible {
+    outline: 3px solid var(--pd-yellow); outline-offset: 2px;
+}
+
+/* Quantity stepper */
+.pd-qty {
+    display: inline-flex; align-items: center; background: #fff;
+    border: 2px solid var(--pd-line); border-radius: 999px; overflow: hidden;
+}
+.pd-qty button {
+    appearance: none; border: 0; background: transparent; cursor: pointer;
+    width: 46px; height: 46px; font-size: 1.3rem; font-weight: 700; color: var(--pd-red);
+}
+.pd-qty button:hover { background: var(--pd-cream); }
+.pd-qty input {
+    width: 54px; height: 46px; border: 0; text-align: center; font-weight: 700;
+    font-size: 1.05rem; background: transparent; -moz-appearance: textfield;
+}
+.pd-qty input::-webkit-outer-spin-button, .pd-qty input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+
+/* ---------- Summary + CTA ---------- */
+.pd-buy { margin-top: 8px; }
+.pd-summary {
+    background: var(--pd-cream); border-radius: 20px; padding: 16px 20px; margin-bottom: 14px;
+}
+.pd-selected { display: flex; flex-direction: column; margin-bottom: 8px; }
+.pd-selected-label { font-size: .82rem; color: var(--pd-muted); }
+.pd-selected > span:last-child { font-weight: 700; }
+.pd-lines { color: var(--pd-muted); font-size: .92rem; }
+.pd-lines strong { color: var(--pd-ink); margin-left: 4px; }
+.pd-total {
+    display: flex; justify-content: space-between; align-items: baseline;
+    margin-top: 8px; padding-top: 10px; border-top: 1px dashed var(--pd-line);
+    font-weight: 700;
+}
+.pd-total strong { font-family: var(--pd-head); font-weight: 800; font-size: 1.7rem; letter-spacing: -.02em; }
+.pd .cc-price { color: var(--pd-ink); }
+
+.pd-cta {
+    display: flex; align-items: center; justify-content: center; gap: 10px;
+    width: 100%; padding: 16px 24px; border: 0; border-radius: 999px;
+    background: var(--pd-red); color: #fff; text-decoration: none;
+    font-family: var(--pd-head); font-weight: 800; font-size: 1.1rem; cursor: pointer;
+}
+.pd-cta:hover { background: var(--pd-red-deep); color: #fff; }
+.pd-note { color: var(--pd-muted); font-size: .9rem; margin: 0; }
+
+/* Phones: keep the price and button reachable without scrolling the flavor list */
+@media (max-width: 767.98px) {
+    .pd-buy-sticky {
+        position: sticky; bottom: 0; z-index: 5;
+        margin-inline: calc(-1 * var(--page-inset)); padding: 12px var(--page-inset) calc(12px + env(safe-area-inset-bottom, 0px));
+        background: #fff; border-top: 1px solid var(--pd-line);
+    }
+    .pd-summary { padding: 10px 14px; margin-bottom: 10px; }
+    .pd-lines, .pd-selected-label { display: none; }
+    .pd-selected { margin-bottom: 2px; }
+    .pd-total { margin-top: 2px; padding-top: 4px; border-top: 0; }
+    .pd-total strong { font-size: 1.35rem; }
+}
+
+/* Fallback flat list (labels not in "Size / Flavor" form) */
+.pd-flat { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 24px; }
+
+@media (prefers-reduced-motion: reduce) { .pd * { transition: none !important; animation: none !important; } }
+.pd-breadcrumb { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px; }
+.pd-grid { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(24px, 5vw, 72px); }
+.pd-variant { position: absolute; width: 1px; height: 1px; opacity: 0; }
+.pd-variant:checked + label { border-color: var(--pd-red); background: var(--pd-red-tint); }
+.pd-variant:focus-visible + label { outline: 2px solid var(--pd-red); outline-offset: 2px; }
+.pd-cta svg { width: 20px; height: 20px; }
+
+@media (max-width: 767px) {
+    .pd-grid { grid-template-columns: minmax(0, 1fr); }
+}

@@ -6,7 +6,7 @@ $cartCount = array_sum(array_column($_SESSION['cart'] ?? [], 'quantity'));
 <header class="site-header">
     <?php require __DIR__ . '/brand.php'; ?>
     <nav aria-label="Main navigation" class="site-links">
-        <a href="#menu" aria-current="page">Menu</a>
+        <a href="<?= e($menuHref ?? '#menu') ?>" aria-current="page">Menu</a>
         <a href="<?= e(base_url('orders/history')) ?>">My Orders</a>
     </nav>
     <div class="site-tools">

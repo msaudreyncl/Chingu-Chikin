@@ -6,7 +6,9 @@ document.addEventListener('DOMContentLoaded', () => {
     const count = () => Math.min(Number(quantity.max), Math.max(1, Number(quantity.value) || 1));
     const currency = new Intl.NumberFormat('en-PH', { style: 'currency', currency: 'PHP' });
     const render = () => {
-        const price = Number(document.querySelector('input[name="variant_id"]:checked').dataset.price);
+        const selected = document.querySelector('input[name="variant_id"]:checked');
+        const price = Number(selected.dataset.price);
+        document.getElementById('pdSelected').textContent = selected.dataset.label;
         document.getElementById('displayUnitPrice').textContent = currency.format(price);
         document.getElementById('displayTotal').textContent = currency.format(price * count());
     };
