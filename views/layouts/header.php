@@ -45,7 +45,7 @@ if ($user) {
         <div class="collapse navbar-collapse" id="navMain">
             <ul class="navbar-nav me-auto mb-2 mb-lg-0">
                 <li class="nav-item">
-                    <a class="nav-link" href="<?= e(base_url('menu')) ?>">Menu</a>
+                    <a class="nav-link" href="<?= e(base_url()) ?>#menu">Menu</a>
                 </li>
                 <?php if ($user): ?>
                     <li class="nav-item">

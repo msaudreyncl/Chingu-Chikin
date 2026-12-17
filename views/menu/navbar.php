@@ -19,8 +19,7 @@ $cartCount = array_sum(array_column($_SESSION['cart'] ?? [], 'quantity'));
         <?php endif; ?>
     </a>
     <nav aria-label="Main navigation" class="site-links">
-        <a href="<?= e(base_url('')) ?>" <?= $isHome ? 'aria-current="page"' : '' ?>>Home</a>
-        <a href="<?= e(base_url('menu')) ?>#menu" <?= !$isHome ? 'aria-current="page"' : '' ?>>Menu</a>
+        <a href="#menu" aria-current="page">Menu</a>
         <a href="<?= e(base_url('orders/history')) ?>">My Orders</a>
     </nav>
     <div class="site-tools">

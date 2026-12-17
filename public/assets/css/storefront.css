@@ -82,10 +82,10 @@ svg { display: block; width: 1em; height: 1em; flex: none; }
 .brand-wordmark { flex: 1; }
 .brand-art img { flex: none; width: 140%; height: auto; }
 .site-links, .site-tools { display: flex; align-items: center; }
-.site-links { gap: clamp(12px, 3vw, 50px); white-space: nowrap; font-size: clamp(16px, 1.2vw, 20px); font-weight: 700; }
+.site-links { gap: clamp(6px, 1.5vw, 22px); white-space: nowrap; font-size: clamp(16px, 1.2vw, 20px); font-weight: 700; }
 .site-links a { border-radius: var(--radius-sm); padding: 9px clamp(10px, 1.45vw, 24px); }
 .site-links a:hover { color: var(--deep-red); }
-.site-links a[aria-current] { background: var(--chingu-red); color: var(--white); min-width: 112px; text-align: center; }
+.site-links a[aria-current] { background: var(--chingu-red); color: var(--white); }
 .site-tools { margin-left: auto; gap: clamp(12px, 1.8vw, 30px); }
 .notification-icon { font-size: 28px; }
 .cart-link { position: relative; font-size: 34px; }
@@ -243,7 +243,6 @@ svg { display: block; width: 1em; height: 1em; flex: none; }
     :root { --hero-overlap: 24px; }
     .site-header { flex-wrap: wrap; gap: 6px 12px; padding-block: 12px; }
     .site-links { order: 1; width: 100%; gap: 6px; }
-    .site-links a[aria-current] { min-width: auto; }
     .account:not(.account-signed-in) summary span,
     .account-signed-in summary svg:first-child { display: none; }
     .account-signed-in summary span { max-width: clamp(62px, 22vw, 145px); font-size: 15px; }
