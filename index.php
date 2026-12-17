@@ -102,8 +102,8 @@ $routes = [
         'confirmation history detail track',
         'placeOrder track cancelOrder'],
     'admin' => ['AdminController', 'admin',
-        'index dashboard categories categoriesCreate categoriesEdit products productsCreate productsEdit orders ordersDetail reports',
-        'categoriesStore categoriesUpdate categoriesDestroy productsStore productsUpdate productsDestroy variantsStore variantsUpdate variantsDestroy ordersUpdateStatus ordersConfirmPayment cancelOrder'],
+        'index dashboard categories categoriesCreate categoriesEdit products productsCreate productsEdit productsDelete orders ordersDetail reports',
+        'categoriesStore categoriesUpdate categoriesDestroy productsStore productsUpdate productsDeactivate productsDestroy variantsStore variantsUpdate variantsDestroy ordersUpdateStatus ordersConfirmPayment cancelOrder'],
 ];
 $verb = $_SERVER['REQUEST_METHOD'];
 if ($controller === 'auth' && in_array($verb, ['GET', 'HEAD'], true)) {

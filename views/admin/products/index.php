@@ -40,14 +40,20 @@ require __DIR__ . '/../../layouts/admin_header.php';
                         <td class="cc-price"><?= $p['base_price'] !== null ? format_currency((float) $p['base_price']) : '—' ?></td>
                         <td><?= $p['is_available'] ? '<span class="badge bg-success">Available</span>' : '<span class="badge bg-secondary">Unavailable</span>' ?></td>
                         <td class="text-end">
-                            <a href="<?= e(base_url('admin/products/' . (int) $p['product_id'] . '/edit')) ?>"
-                               class="btn btn-sm btn-outline-primary">Edit</a>
-                            <form method="POST" action="<?= e(base_url('admin/products/destroy')) ?>" class="d-inline">
-                                <?= csrf_field() ?>
-                                <input type="hidden" name="product_id" value="<?= (int) $p['product_id'] ?>">
-                                <button type="submit" class="btn btn-sm btn-outline-danger"
-                                        onclick="return confirm('Deactivate this product?')">Deactivate</button>
-                            </form>
+                            <div class="d-flex align-items-center justify-content-end gap-2 text-nowrap">
+                                <a href="<?= e(base_url('admin/products/' . (int) $p['product_id'] . '/edit')) ?>"
+                                   class="btn btn-sm btn-outline-primary">Edit</a>
+                                <?php if ($p['is_available']): ?>
+                                    <form method="POST" action="<?= e(base_url('admin/products/deactivate')) ?>" class="m-0">
+                                        <?= csrf_field() ?>
+                                        <input type="hidden" name="product_id" value="<?= (int) $p['product_id'] ?>">
+                                        <button type="submit" class="btn btn-sm btn-outline-secondary"
+                                                onclick="return confirm('Deactivate this product?')">Deactivate</button>
+                                    </form>
+                                <?php endif; ?>
+                                <a href="<?= e(base_url('admin/products/' . (int) $p['product_id'] . '/delete')) ?>"
+                                   class="btn btn-sm btn-outline-danger">Delete Product</a>
+                            </div>
                         </td>
                     </tr>
                 <?php endforeach; ?>

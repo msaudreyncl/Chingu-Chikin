@@ -6,6 +6,7 @@
 require_once __DIR__ . '/../models/Category.php';
 require_once __DIR__ . '/../models/Product.php';
 require_once __DIR__ . '/../models/ProductVariant.php';
+require_once __DIR__ . '/../models/User.php';
 require_once __DIR__ . '/../models/Order.php';
 require_once __DIR__ . '/../helpers/upload.php';
 
@@ -258,6 +259,26 @@ class AdminController
         redirect(base_url('admin/products/' . $id . '/edit'));
     }
 
+    public function productsDeactivate(): void
+    {
+        Auth::requireRole('admin');
+        $id = (int) ($_POST['product_id'] ?? 0);
+        Product::deactivate($id);
+        flash('success', 'Product deactivated.');
+        redirect(base_url('admin/products'));
+    }
+
+    public function productsDelete(): void
+    {
+        Auth::requireRole('admin');
+        $product = Product::findById((int) ($_GET['id'] ?? 0));
+        if (!$product) {
+            flash('error', 'Product not found.');
+            redirect(base_url('admin/products'));
+        }
+        require __DIR__ . '/../views/admin/products/delete.php';
+    }
+
     public function productsDestroy(): void
     {
         Auth::requireRole('admin');
@@ -265,8 +286,29 @@ class AdminController
             redirect(base_url('admin/products'));
         }
         $id = (int) ($_POST['product_id'] ?? 0);
-        Product::softDelete($id);
-        flash('success', 'Product deactivated.');
+        $admin = Auth::user();
+        $account = (new User())->findByEmail($admin['email']);
+        $password = $_POST['password'] ?? '';
+        if (!$account || (int) $account['user_id'] !== (int) $admin['user_id']
+            || $account['role'] !== 'admin' || !$account['is_active']
+            || $password === '' || !password_verify($password, $account['password_hash'])) {
+            flash('error', 'Enter your current administrator password to delete this product.');
+            redirect(base_url('admin/products/' . $id . '/delete'));
+        }
+
+        try {
+            if (Product::delete($id)) {
+                flash('success', 'Product deleted.');
+            } else {
+                flash('error', 'Product not found.');
+            }
+        } catch (PDOException $error) {
+            if ((int) ($error->errorInfo[1] ?? 0) !== 1451) {
+                throw $error;
+            }
+            flash('error', 'This product appears in order history. Mark it unavailable to remove it from the menu.');
+            redirect(base_url('admin/products/' . $id . '/edit'));
+        }
         redirect(base_url('admin/products'));
     }
 

@@ -149,10 +149,17 @@ class Product
         ]);
     }
 
-    public static function softDelete(int $id): void
+    public static function deactivate(int $id): void
+    {
+        $stmt = Database::getConnection()->prepare('UPDATE products SET is_available = 0 WHERE product_id = ?');
+        $stmt->execute([$id]);
+    }
+
+    public static function delete(int $id): bool
     {
         $pdo  = Database::getConnection();
-        $stmt = $pdo->prepare('UPDATE products SET is_available = 0 WHERE product_id = ?');
+        $stmt = $pdo->prepare('DELETE FROM products WHERE product_id = ?');
         $stmt->execute([$id]);
+        return $stmt->rowCount() === 1;
     }
 }
