@@ -1,0 +1,41 @@
+/* =============================================================
+   menu.css — Menu and Product Detail Page Styles
+   ============================================================= */
+
+/* ── Product card image ──────────────────────────────────────── */
+.menu-product-img {
+    height: 200px;
+    object-fit: cover;
+    border-radius: 0.75rem 0.75rem 0 0;
+}
+
+/* ── Product detail hero image ───────────────────────────────── */
+.cc-product-detail-img {
+    max-height: 420px;
+    object-fit: cover;
+    border-radius: 0.75rem;
+}
+
+/* ── Flavor item card ────────────────────────────────────────── */
+.flavor-item {
+    background: #fff;
+    transition: border-color 0.15s;
+}
+
+.flavor-item:has(.flavor-input[value]:not([value="0"])) {
+    border-color: var(--cc-red) !important;
+}
+
+/* ── Category filter buttons ─────────────────────────────────── */
+.btn-outline-secondary:hover {
+    background-color: var(--cc-red);
+    border-color: var(--cc-red);
+    color: #fff;
+}
+
+/* ── Responsive card grid ────────────────────────────────────── */
+@media (max-width: 575.98px) {
+    .menu-product-img {
+        height: 180px;
+    }
+}

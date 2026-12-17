@@ -1,0 +1,20 @@
+<?php
+return [
+    'all' => 'layout-grid',
+    'chicken' => 'meat',
+    'boneless-chikin' => 'meat',
+    'chikin-wings' => 'meat',
+    'classic-chikin' => 'meat',
+    'chikin-rice-meals' => 'bowl',
+    'rice-meals' => 'bowl',
+    'bundles' => 'package',
+    'chingu-bundles' => 'package',
+    'fries' => 'basket',
+    'fries-and-loaded-fries' => 'basket',
+    'sides' => 'basket',
+    'sides-and-add-ons' => 'basket',
+    'street-bites' => 'grill',
+    'korean-street-bites' => 'grill',
+    'beverages' => 'cup',
+    'drinks' => 'cup',
+];
