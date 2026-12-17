@@ -1,176 +1,126 @@
 <?php
-/**
- * views/orders/detail.php
- */
-
-$pageTitle = 'Order ' . e($order['order_reference']);
-
-require __DIR__ . '/../layouts/header.php';
+$pageTitle = 'Order ' . $order['order_reference'];
+$status = $order['status'];
+$usesCancelDialog = $status === 'pending';
+$cancelModalId = 'cancelModal';
+require __DIR__ . '/_header.php';
 ?>
 
 <?php if ($msg = flash('success')): ?>
     <div class="alert alert-success alert-dismissible fade show">
         <?= e($msg) ?>
-        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
     </div>
 <?php endif; ?>
 <?php if ($msg = flash('error')): ?>
     <div class="alert alert-danger alert-dismissible fade show">
         <?= e($msg) ?>
-        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
     </div>
 <?php endif; ?>
 
 <nav aria-label="breadcrumb" class="mb-3">
     <ol class="breadcrumb">
-        <li class="breadcrumb-item"><a href="<?= e(base_url('orders/history')) ?>" class="cc-link">My Orders</a></li>
+        <li class="breadcrumb-item"><a href="<?= e(base_url('orders/history')) ?>">My orders</a></li>
         <li class="breadcrumb-item active"><?= e($order['order_reference']) ?></li>
     </ol>
 </nav>
 
 <div class="row g-4">
-    <!-- Order header -->
+    <!-- Header: reference, status, progress, pickup facts -->
     <div class="col-12">
-        <div class="card cc-card">
-            <div class="card-body">
-                <div class="row g-3">
-                    <div class="col-md-4">
-                        <p class="text-muted small mb-1">Order Reference</p>
-                        <h4 class="fw-bold" style="color: var(--cc-red);"><?= e($order['order_reference']) ?></h4>
-                    </div>
-                    <div class="col-md-4">
-                        <p class="text-muted small mb-1">Status</p>
-                        <div><?= status_badge($order['status']) ?></div>
-                    </div>
-                    <div class="col-md-4">
-                        <p class="text-muted small mb-1">Date Placed</p>
-                        <p class="fw-semibold mb-0"><?= e(format_datetime($order['created_at'])) ?></p>
-                    </div>
-                    <div class="col-md-4">
-                        <p class="text-muted small mb-1">Pickup Name</p>
-                        <p class="fw-semibold mb-0"><?= e($order['pickup_name']) ?></p>
-                    </div>
-                    <div class="col-md-4">
-                        <p class="text-muted small mb-1">Contact</p>
-                        <p class="fw-semibold mb-0"><?= e($order['pickup_contact']) ?></p>
-                    </div>
-                    <div class="col-md-4">
-                        <p class="text-muted small mb-1">Pickup Type</p>
-                        <p class="fw-semibold mb-0"><?= e(ucfirst($order['pickup_type'])) ?>
-                            <?php if ($order['preferred_pickup_time']): ?>
-                                — <?= e(format_datetime($order['preferred_pickup_time'])) ?>
-                            <?php endif; ?>
-                        </p>
-                    </div>
-                    <?php if ($order['status'] === 'cancelled'): ?>
-                        <div class="col-12">
-                            <div class="alert alert-danger mb-0">
-                                <strong>Cancelled</strong> on <?= e(format_datetime($order['cancelled_at'])) ?><br>
-                                <span class="text-muted">Reason: <?= e($order['cancellation_reason']) ?></span>
-                            </div>
-                        </div>
+        <section class="od-card od-card-pad">
+            <div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
+                <div>
+                    <div class="text-muted small">Order reference</div>
+                    <h1 class="od-ref"><?= e($order['order_reference']) ?></h1>
+                </div>
+                <span class="st st-<?= e($status) ?>"><?= e(ucfirst($status)) ?></span>
+            </div>
+
+            <?php if ($status === 'cancelled'): ?>
+                <div class="od-cancelled">
+                    <strong>Order cancelled</strong>
+                    <?php if ($order['cancelled_at']): ?>
+                        on <?= e(format_datetime($order['cancelled_at'])) ?>
+                    <?php endif; ?>
+                    <?php if ($order['cancellation_reason']): ?>
+                        <small>Reason: <?= e($order['cancellation_reason']) ?></small>
                     <?php endif; ?>
                 </div>
-            </div>
-        </div>
+            <?php else: ?>
+                <?php $progressStatus = $status; require __DIR__ . '/_progress.php'; ?>
+            <?php endif; ?>
+
+            <hr class="my-4" style="border-color: var(--od-line); opacity: 1;">
+
+            <dl class="od-facts">
+                <div><dt>Date placed</dt><dd><?= e(format_datetime($order['created_at'])) ?></dd></div>
+                <div><dt>Pickup name</dt><dd><?= e($order['pickup_name']) ?></dd></div>
+                <div><dt>Contact</dt><dd><?= e($order['pickup_contact']) ?></dd></div>
+                <div>
+                    <dt>Pickup</dt>
+                    <dd>
+                        <?= e(ucfirst($order['pickup_type'])) ?>
+                        <?php if ($order['preferred_pickup_time']): ?>
+                            <br><span class="fw-semibold"><?= e(format_datetime($order['preferred_pickup_time'])) ?></span>
+                        <?php endif; ?>
+                    </dd>
+                </div>
+            </dl>
+        </section>
     </div>
 
     <!-- Items -->
     <div class="col-lg-8">
-        <div class="card cc-card">
-            <div class="card-header fw-semibold">Items</div>
-            <div class="table-responsive">
-                <table class="table table-cc mb-0">
-                    <thead>
-                        <tr>
-                            <th>Item</th>
-                            <th class="text-center">Qty</th>
-                            <th class="text-end">Unit</th>
-                            <th class="text-end">Total</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <?php foreach ($order['items'] as $item): ?>
-                            <tr>
-                                <td>
-                                    <div class="fw-semibold"><?= e($item['product_name']) ?></div>
-                                    <div class="text-muted small"><?= e($item['variant_label']) ?></div>
-                                </td>
-                                <td class="text-center align-middle"><?= (int) $item['quantity'] ?></td>
-                                <td class="text-end align-middle cc-price"><?= format_currency((float) $item['unit_price']) ?></td>
-                                <td class="text-end align-middle cc-price fw-bold"><?= format_currency((float) $item['line_total']) ?></td>
-                            </tr>
-                        <?php endforeach; ?>
-                    </tbody>
-                </table>
-            </div>
-        </div>
+        <section class="od-card od-card-pad">
+            <h2 class="od-h">Items</h2>
+            <ul class="od-items">
+                <?php foreach ($order['items'] as $item): ?>
+                    <li>
+                        <span class="od-qty"><?= (int) $item['quantity'] ?>×</span>
+                        <div class="od-item-info">
+                            <div class="od-item-name"><?= e($item['product_name']) ?></div>
+                            <div class="od-item-sub"><?= e($item['variant_label']) ?> · <?= format_currency((float) $item['unit_price']) ?> each</div>
+                        </div>
+                        <span class="cc-price"><?= format_currency((float) $item['line_total']) ?></span>
+                    </li>
+                <?php endforeach; ?>
+            </ul>
+        </section>
     </div>
 
-    <!-- Summary -->
+    <!-- Payment -->
     <div class="col-lg-4">
-        <div class="card cc-card mb-3">
-            <div class="card-header fw-semibold">Payment</div>
-            <div class="card-body">
-                <div class="d-flex justify-content-between mb-2">
-                    <span>Subtotal</span>
-                    <span><?= format_currency((float) $order['subtotal']) ?></span>
-                </div>
-                <?php if ((float) $order['discount_amount'] > 0): ?>
-                    <div class="d-flex justify-content-between mb-2 text-success">
-                        <span>Discount</span>
-                        <span>−<?= format_currency((float) $order['discount_amount']) ?></span>
-                    </div>
-                <?php endif; ?>
-                <hr>
-                <div class="d-flex justify-content-between fs-5 fw-bold">
-                    <span>Total</span>
-                    <span class="cc-price"><?= format_currency((float) $order['total_amount']) ?></span>
-                </div>
-                <?php if ($order['payment']): ?>
-                    <div class="mt-2">
-                        Payment Status: <?= status_badge($order['payment']['status']) ?>
+        <section class="od-card od-card-pad mb-3">
+            <h2 class="od-h">Payment</h2>
+            <div class="od-row"><span>Subtotal</span><span><?= format_currency((float) $order['subtotal']) ?></span></div>
+            <?php if ((float) ($order['discount_amount'] ?? 0) > 0): ?>
+                <div class="od-row is-discount"><span>Discount</span><span>−<?= format_currency((float) $order['discount_amount']) ?></span></div>
+            <?php endif; ?>
+            <div class="od-total"><span>Total</span><strong class="cc-price"><?= format_currency((float) $order['total_amount']) ?></strong></div>
+
+            <?php if ($order['payment']): ?>
+                <div class="od-pay">
+                    <div>
+                        <span>Cash on pickup</span>
                         <?php if ($order['payment']['status'] === 'paid' && $order['payment']['paid_at']): ?>
-                            <div class="text-muted small">Paid <?= e(format_datetime($order['payment']['paid_at'])) ?></div>
+                            <small>Paid <?= e(format_datetime($order['payment']['paid_at'])) ?></small>
                         <?php endif; ?>
                     </div>
-                <?php endif; ?>
-            </div>
-        </div>
+                    <span class="st st-<?= e($order['payment']['status']) ?>"><?= e(ucfirst($order['payment']['status'])) ?></span>
+                </div>
+            <?php endif; ?>
+        </section>
 
-        <?php if ($order['status'] === 'pending'): ?>
-            <button type="button" class="btn btn-outline-danger w-100"
-                    data-bs-toggle="modal" data-bs-target="#cancelModal">
-                Cancel This Order
+        <?php if ($status === 'pending'): ?>
+            <button type="button" class="od-btn-danger od-btn-block" data-bs-toggle="modal" data-bs-target="#cancelModal">
+                Cancel this order
             </button>
 
-            <div class="modal fade" id="cancelModal" tabindex="-1">
-                <div class="modal-dialog">
-                    <div class="modal-content">
-                        <div class="modal-header">
-                            <h5 class="modal-title">Cancel Order</h5>
-                            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
-                        </div>
-                        <form method="POST" action="<?= e(base_url('orders/cancel-order')) ?>">
-                            <?= csrf_field() ?>
-                            <div class="modal-body">
-                                <input type="hidden" name="order_id" value="<?= (int) $order['order_id'] ?>">
-                                <div class="mb-3">
-                                    <label class="form-label">Reason for Cancellation</label>
-                                    <textarea name="cancellation_reason" class="form-control" rows="3"
-                                              placeholder="Please tell us why…" required></textarea>
-                                </div>
-                            </div>
-                            <div class="modal-footer">
-                                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Keep Order</button>
-                                <button type="submit" class="btn btn-danger">Cancel Order</button>
-                            </div>
-                        </form>
-                    </div>
-                </div>
-            </div>
+            <?php require __DIR__ . '/_cancel.php'; ?>
         <?php endif; ?>
     </div>
 </div>
 
-<?php require __DIR__ . '/../layouts/footer.php'; ?>
+<?php require __DIR__ . '/_footer.php'; ?>
