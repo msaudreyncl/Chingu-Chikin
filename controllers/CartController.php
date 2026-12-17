@@ -8,6 +8,8 @@ require_once __DIR__ . '/../models/ProductVariant.php';
 
 class CartController
 {
+    public const MAX_QUANTITY = 20;
+
     /**
      * GET /cart — View cart contents.
      */
@@ -45,6 +47,11 @@ class CartController
         }
 
         $cartKey = 'dbms_variant_' . $variantId;
+        $currentQuantity = (int) ($_SESSION['cart'][$cartKey]['quantity'] ?? 0);
+        if ($quantity > self::MAX_QUANTITY - $currentQuantity) {
+            flash('error', 'You can add up to ' . self::MAX_QUANTITY . ' of each variant.');
+            redirect(base_url('cart'));
+        }
         $basePrice = (float) $variant['base_price'];
         $lineTotal = $basePrice * $quantity;
 
@@ -57,10 +64,12 @@ class CartController
             $existing = &$_SESSION['cart'][$cartKey];
             $existing['quantity'] += $quantity;
             $existing['line_total'] = $existing['unit_price'] * $existing['quantity'];
+            $existing['image_path'] = $product['image_path'];
         } else {
             $_SESSION['cart'][$cartKey] = [
                 'product_id'    => (int) $variant['product_id'],
                 'product_name'  => $product['name'],
+                'image_path'    => $product['image_path'],
                 'variant_id'    => $variantId,
                 'variant_label' => $variant['label'],
                 'quantity'      => $quantity,
@@ -69,7 +78,7 @@ class CartController
             ];
         }
 
-        flash('success', e($product['name']) . ' added to cart!');
+        flash('success', $product['name'] . ' added to cart!');
         redirect(base_url('cart'));
     }
 
@@ -93,6 +102,10 @@ class CartController
                 unset($_SESSION['cart'][$cartKey]);
             } else {
                 $item = &$_SESSION['cart'][$cartKey];
+                if ($quantity > self::MAX_QUANTITY && $quantity >= (int) $item['quantity']) {
+                    flash('error', 'You can add up to ' . self::MAX_QUANTITY . ' of each variant.');
+                    redirect(base_url('cart'));
+                }
                 $item['quantity'] = $quantity;
                 $item['line_total'] = $item['unit_price'] * $quantity;
             }

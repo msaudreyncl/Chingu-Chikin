@@ -1,135 +1,124 @@
 <?php
-/**
- * views/cart/index.php
- */
-
-$pageTitle = 'Your Cart';
-$extraCss  = ['public/assets/css/cart.css'];
-
-require __DIR__ . '/../layouts/header.php';
+$asset = static fn (string $file): string => base_url('public/assets/' . $file);
+$imageDir = __DIR__ . '/../../public/assets/images/';
+$menuHref = base_url() . '#menu';
+require __DIR__ . '/../menu/icons.php';
 
 $cart     = $_SESSION['cart'] ?? [];
 $subtotal = 0.0;
+$count    = 0;
 foreach ($cart as $item) {
     $subtotal += (float) $item['line_total'];
+    $count    += (int) $item['quantity'];
 }
-$total = $subtotal;
+$placeholder = base_url('public/assets/images/placeholder.jpg');
 ?>
 
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Your Cart | Chingu Chikin</title>
+    <link rel="stylesheet" href="<?= e($asset('css/storefront.css')) ?>">
+    <link rel="stylesheet" href="<?= e($asset('css/cart-redesign.css')) ?>">
+</head>
+<body class="cart-page">
+<?php require __DIR__ . '/../menu/navbar.php'; ?>
+<main class="ct store-container">
+
 <?php if ($msg = flash('success')): ?>
-    <div class="alert alert-success alert-dismissible fade show" role="alert">
-        <?= e($msg) ?>
-        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    <div class="ct-flash ct-flash-ok" role="status">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+        <span><?= e($msg) ?></span>
     </div>
 <?php endif; ?>
 <?php if ($msg = flash('error')): ?>
-    <div class="alert alert-danger alert-dismissible fade show" role="alert">
-        <?= e($msg) ?>
-        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    <div class="ct-flash ct-flash-err" role="alert">
+        <span><?= e($msg) ?></span>
     </div>
 <?php endif; ?>
 
-<h1 class="fw-bold mb-4">Your Cart</h1>
+<div class="ct-head">
+    <h1 class="ct-title">Your cart</h1>
+    <?php if (!empty($cart)): ?>
+        <span class="ct-count"><?= $count ?> item<?= $count === 1 ? '' : 's' ?></span>
+    <?php endif; ?>
+</div>
 
 <?php if (empty($cart)): ?>
-    <div class="text-center py-5">
-        <div class="mb-3" style="font-size: 4rem;">🛒</div>
-        <h4 class="text-muted">Your cart is empty</h4>
-        <p class="text-muted">Add some delicious chicken to get started!</p>
-        <a href="<?= e(base_url('menu')) ?>" class="btn btn-cc-primary mt-2">Browse Menu</a>
+    <div class="ct-empty">
+        <?= storefront_icon('shopping-cart') ?>
+        <h2>Your cart is empty</h2>
+        <a href="<?= e($menuHref) ?>" class="ct-btn">Browse the menu</a>
     </div>
 <?php else: ?>
-    <div class="row g-4">
-        <!-- Cart items -->
-        <div class="col-lg-8">
-            <div class="card cc-card">
-                <div class="card-body p-0">
-                    <div class="table-responsive">
-                        <table class="table table-cc mb-0">
-                            <thead>
-                                <tr>
-                                    <th>Item</th>
-                                    <th class="text-center">Qty</th>
-                                    <th class="text-end">Unit Price</th>
-                                    <th class="text-end">Total</th>
-                                    <th></th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                <?php foreach ($cart as $cartKey => $item): ?>
-                                    <tr>
-                                        <td>
-                                            <div class="fw-semibold"><?= e($item['product_name']) ?></div>
-                                            <div class="text-muted small"><?= e($item['variant_label']) ?></div>
-                                        </td>
-                                        <td class="text-center align-middle">
-                                            <div class="d-flex align-items-center justify-content-center gap-1">
-                                                <form method="POST" action="<?= e(base_url('cart/update')) ?>">
-                                                    <?= csrf_field() ?>
-                                                    <input type="hidden" name="cart_key" value="<?= e($cartKey) ?>">
-                                                    <input type="hidden" name="quantity" value="<?= max(1, (int) $item['quantity'] - 1) ?>">
-                                                    <button type="submit" class="btn btn-outline-secondary btn-sm px-2 py-0"
-                                                            <?= $item['quantity'] <= 1 ? 'disabled' : '' ?>>−</button>
-                                                </form>
-                                                <span class="fw-semibold px-1"><?= (int) $item['quantity'] ?></span>
-                                                <form method="POST" action="<?= e(base_url('cart/update')) ?>">
-                                                    <?= csrf_field() ?>
-                                                    <input type="hidden" name="cart_key" value="<?= e($cartKey) ?>">
-                                                    <input type="hidden" name="quantity" value="<?= (int) $item['quantity'] + 1 ?>">
-                                                    <button type="submit" class="btn btn-outline-secondary btn-sm px-2 py-0">+</button>
-                                                </form>
-                                            </div>
-                                        </td>
-                                        <td class="text-end align-middle">
-                                            <span class="cc-price"><?= format_currency((float) $item['unit_price']) ?></span>
-                                        </td>
-                                        <td class="text-end align-middle">
-                                            <span class="cc-price fw-bold"><?= format_currency((float) $item['line_total']) ?></span>
-                                        </td>
-                                        <td class="text-end align-middle">
-                                            <form method="POST" action="<?= e(base_url('cart/remove')) ?>">
-                                                <?= csrf_field() ?>
-                                                <input type="hidden" name="cart_key" value="<?= e($cartKey) ?>">
-                                                <button type="submit" class="btn btn-outline-danger btn-sm"
-                                                        title="Remove">&times;</button>
-                                            </form>
-                                        </td>
-                                    </tr>
-                                <?php endforeach; ?>
-                            </tbody>
-                        </table>
-                    </div>
-                </div>
-            </div>
+    <div class="ct-grid">
+        <!-- Items -->
+        <div class="ct-items">
+            <ul class="ct-list">
+                <?php foreach ($cart as $cartKey => $item):
+                    $qty = (int) $item['quantity'];
+                    $img = !empty($item['image_path']) ? base_url($item['image_path']) : null;
+                ?>
+                    <li class="ct-item">
+                        <div class="ct-thumb">
+                            <?php if ($img): ?>
+                                <img src="<?= e($img) ?>" alt="" onerror="this.src='<?= e($placeholder) ?>'">
+                            <?php else: ?>
+                                <span aria-hidden="true"><?= e(mb_strtoupper(mb_substr($item['product_name'], 0, 1))) ?></span>
+                            <?php endif; ?>
+                        </div>
 
-            <div class="mt-3">
-                <a href="<?= e(base_url('menu')) ?>" class="cc-link">← Continue Shopping</a>
-            </div>
+                        <div class="ct-info">
+                            <div class="ct-name"><?= e($item['product_name']) ?></div>
+                            <div class="ct-variant"><?= e($item['variant_label']) ?></div>
+                            <div class="ct-unit"><?= format_currency((float) $item['unit_price']) ?> each</div>
+                        </div>
+
+                        <div class="ct-qty" role="group" aria-label="Quantity for <?= e($item['product_name']) ?>">
+                            <form method="POST" action="<?= e(base_url('cart/update')) ?>">
+                                <?= csrf_field() ?>
+                                <input type="hidden" name="cart_key" value="<?= e($cartKey) ?>">
+                                <input type="hidden" name="quantity" value="<?= max(1, $qty - 1) ?>">
+                                <button type="submit" aria-label="Decrease quantity" <?= $qty <= 1 ? 'disabled' : '' ?>>−</button>
+                            </form>
+                            <span class="ct-qty-n" aria-live="polite"><?= $qty ?></span>
+                            <form method="POST" action="<?= e(base_url('cart/update')) ?>">
+                                <?= csrf_field() ?>
+                                <input type="hidden" name="cart_key" value="<?= e($cartKey) ?>">
+                                <input type="hidden" name="quantity" value="<?= $qty + 1 ?>">
+                                <button type="submit" aria-label="Increase quantity" <?= $qty >= CartController::MAX_QUANTITY ? 'disabled' : '' ?>>+</button>
+                            </form>
+                        </div>
+
+                        <div class="ct-line">
+                            <div class="ct-line-total cc-price"><?= format_currency((float) $item['line_total']) ?></div>
+                            <form method="POST" action="<?= e(base_url('cart/remove')) ?>">
+                                <?= csrf_field() ?>
+                                <input type="hidden" name="cart_key" value="<?= e($cartKey) ?>">
+                                <button type="submit" class="ct-remove">Remove</button>
+                            </form>
+                        </div>
+                    </li>
+                <?php endforeach; ?>
+            </ul>
+
+            <a href="<?= e($menuHref) ?>" class="ct-back">← Add more from the menu</a>
         </div>
 
-        <!-- Order summary -->
-        <div class="col-lg-4">
-            <!-- Totals -->
-            <div class="card cc-card mb-3">
-                <div class="card-header fw-semibold">Order Summary</div>
-                <div class="card-body">
-                    <div class="d-flex justify-content-between mb-2">
-                        <span>Subtotal</span>
-                        <span><?= format_currency($subtotal) ?></span>
-                    </div>
-                    <hr>
-                    <div class="d-flex justify-content-between fs-5 fw-bold">
-                        <span>Total</span>
-                        <span class="cc-price"><?= format_currency($total) ?></span>
-                    </div>
-                </div>
-            </div>
-
-            <a href="<?= e(base_url('checkout')) ?>" class="btn btn-cc-primary btn-lg w-100">
-                Proceed to Checkout →
-            </a>
-        </div>
+        <!-- Summary -->
+        <aside class="ct-summary" aria-label="Order summary">
+            <h2 class="ct-sum-title">Order summary</h2>
+            <div class="ct-row"><span>Subtotal (<?= $count ?> item<?= $count === 1 ? '' : 's' ?>)</span><span><?= format_currency($subtotal) ?></span></div>
+            <div class="ct-row ct-grand"><span>Total</span><strong class="cc-price"><?= format_currency($subtotal) ?></strong></div>
+            <a href="<?= e(base_url('checkout')) ?>" class="ct-btn ct-btn-block">Go to checkout</a>
+            <p class="ct-fine">Choose a pickup time at checkout. Pay in cash when you collect your order.</p>
+        </aside>
     </div>
 <?php endif; ?>
 
-<?php require __DIR__ . '/../layouts/footer.php'; ?>
+</main>
+<?php require __DIR__ . '/../menu/footer.php'; ?>
+</body>
+</html>
