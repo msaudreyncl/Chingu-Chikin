@@ -42,9 +42,6 @@ require __DIR__ . '/../../layouts/header.php';
                                 <td>
                                     <div class="fw-semibold"><?= e($item['product_name']) ?></div>
                                     <div class="text-muted small"><?= e($item['variant_label']) ?></div>
-                                    <?php foreach ($item['flavors'] as $f): ?>
-                                        <span class="badge bg-light text-dark border me-1 small"><?= e($f['flavor_name']) ?> × <?= (int) $f['pieces_allocated'] ?>pcs</span>
-                                    <?php endforeach; ?>
                                 </td>
                                 <td class="text-center align-middle"><?= (int) $item['quantity'] ?></td>
                                 <td class="text-end align-middle cc-price"><?= format_currency((float) $item['unit_price']) ?></td>
@@ -70,21 +67,32 @@ require __DIR__ . '/../../layouts/header.php';
             </div>
         </div>
         <?php if (!in_array($order['status'], ['completed','cancelled'], true)): ?>
+            <?php
+            $nextStatus = match ($order['status']) {
+                'pending' => 'preparing',
+                'preparing' => 'ready',
+                'ready' => 'completed',
+            };
+            $paymentStatus = $order['payment']['status'] ?? null;
+            $collectCash = $order['status'] === 'ready' && $paymentStatus === 'pending';
+            $action = $collectCash ? 'confirm-payment' : 'update-status';
+            ?>
             <div class="card cc-card mb-3">
-                <div class="card-header fw-semibold">Update Status</div>
+                <div class="card-header fw-semibold">Pickup Actions</div>
                 <div class="card-body">
-                    <form method="POST" action="<?= e(base_url('admin/orders/update-status')) ?>">
+                    <form method="POST" action="<?= e(base_url('admin/orders/' . $action)) ?>">
                         <?= csrf_field() ?>
                         <input type="hidden" name="order_id" value="<?= (int) $order['order_id'] ?>">
-                        <select name="status" class="form-select mb-2">
-                            <?php foreach (['pending','preparing','ready','completed'] as $s): ?>
-                                <option value="<?= $s ?>" <?= $order['status'] === $s ? 'selected' : '' ?>><?= ucfirst($s) ?></option>
-                            <?php endforeach; ?>
-                        </select>
-                        <button type="submit" class="btn btn-cc-primary w-100">Update Status</button>
+                        <?php if (!$collectCash): ?>
+                            <input type="hidden" name="status" value="<?= e($nextStatus) ?>">
+                        <?php endif; ?>
+                        <button type="submit" class="btn btn-cc-primary w-100">
+                            <?= $collectCash ? 'Confirm Cash Payment' : 'Mark as ' . e(ucfirst($nextStatus)) ?>
+                        </button>
                     </form>
                 </div>
             </div>
+            <?php if ($paymentStatus === 'pending'): ?>
             <button type="button" class="btn btn-outline-danger w-100" data-bs-toggle="modal" data-bs-target="#adminCancelModal">Cancel Order</button>
             <div class="modal fade" id="adminCancelModal" tabindex="-1">
                 <div class="modal-dialog"><div class="modal-content">
@@ -102,6 +110,7 @@ require __DIR__ . '/../../layouts/header.php';
                     </form>
                 </div></div>
             </div>
+            <?php endif; ?>
         <?php endif; ?>
     </div>
 </div>

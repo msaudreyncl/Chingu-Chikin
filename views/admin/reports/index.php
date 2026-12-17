@@ -96,46 +96,6 @@ require __DIR__ . '/../../layouts/header.php';
     </div>
 </div>
 
-<!-- Promo usage + popular flavors -->
-<div class="row g-4 mb-4">
-    <div class="col-lg-6">
-        <div class="card cc-card">
-            <div class="card-header fw-semibold">Promo Code Usage</div>
-            <div class="card-body p-0">
-                <div class="table-responsive">
-                <table class="table table-sm mb-0">
-                    <thead class="table-light"><tr><th>Code</th><th>Redemptions</th><th class="text-end">Total Discount</th></tr></thead>
-                    <tbody>
-                        <?php foreach ($promoUsage as $pu): ?>
-                            <tr><td><?= e($pu['code']) ?></td><td><?= (int) $pu['redemptions'] ?></td><td class="text-end cc-price"><?= format_currency((float) ($pu['total_discount'] ?? 0)) ?></td></tr>
-                        <?php endforeach; ?>
-                        <?php if (empty($promoUsage)): ?><tr><td colspan="3" class="text-muted text-center py-3">No data</td></tr><?php endif; ?>
-                    </tbody>
-                </table>
-                </div>
-            </div>
-        </div>
-    </div>
-    <div class="col-lg-6">
-        <div class="card cc-card">
-            <div class="card-header fw-semibold">Popular Flavors</div>
-            <div class="card-body p-0">
-                <div class="table-responsive">
-                <table class="table table-sm mb-0">
-                    <thead class="table-light"><tr><th>Flavor</th><th class="text-end">Pieces Sold</th></tr></thead>
-                    <tbody>
-                        <?php foreach ($popularFlavors as $fl): ?>
-                            <tr><td><?= e($fl['name']) ?></td><td class="text-end"><?= (int) $fl['total_pieces'] ?></td></tr>
-                        <?php endforeach; ?>
-                        <?php if (empty($popularFlavors)): ?><tr><td colspan="2" class="text-muted text-center py-3">No data</td></tr><?php endif; ?>
-                    </tbody>
-                </table>
-                </div>
-            </div>
-        </div>
-    </div>
-</div>
-
 <!-- Inline chart data for admin.js -->
 <script>
 var CC_WEEKLY_TREND   = <?= json_encode(array_values($weeklyTrend), JSON_HEX_TAG | JSON_INVALID_UTF8_SUBSTITUTE | JSON_THROW_ON_ERROR) ?>;

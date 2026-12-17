@@ -16,6 +16,7 @@ declare(strict_types=1);
 // ── Bootstrap ────────────────────────────────────────────────
 ini_set('display_errors', '0');
 $sessionStarted = session_start([
+    'name' => 'ChinguChikinDBMS',
     'use_strict_mode' => true,
     'cookie_httponly' => true,
     'cookie_samesite' => 'Lax',
@@ -93,19 +94,16 @@ $routes = [
         'login register logout profile'],
     'cart' => ['CartController', 'customer',
         'index count',
-        'add update remove applyPromo removePromo'],
+        'add update remove'],
     'checkout' => ['OrderController', 'customer',
         'index showCheckout',
         ''],
     'orders' => ['OrderController', 'customer',
         'confirmation history detail track',
         'placeOrder track cancelOrder'],
-    'staff' => ['StaffController', 'staff',
-        'index queue orderDetail',
-        'updateStatus confirmPayment cancelOrder'],
     'admin' => ['AdminController', 'admin',
-        'index dashboard categories categoriesCreate categoriesEdit products productsCreate productsEdit flavors flavorsCreate flavorsEdit users promos promosCreate promosEdit orders ordersDetail reports',
-        'categoriesStore categoriesUpdate categoriesDestroy productsStore productsUpdate productsDestroy variantsStore variantsUpdate variantsDestroy flavorsStore flavorsUpdate flavorsDestroy productFlavorsAssign productFlavorsUnassign updateUserRole toggleUserActive promosStore promosUpdate promosDeactivate ordersUpdateStatus cancelOrder'],
+        'index dashboard categories categoriesCreate categoriesEdit products productsCreate productsEdit orders ordersDetail reports',
+        'categoriesStore categoriesUpdate categoriesDestroy productsStore productsUpdate productsDestroy variantsStore variantsUpdate variantsDestroy ordersUpdateStatus ordersConfirmPayment cancelOrder'],
 ];
 $verb = $_SERVER['REQUEST_METHOD'];
 if ($controller === 'auth' && in_array($verb, ['GET', 'HEAD'], true)) {
@@ -149,8 +147,6 @@ try {
     }
     if ($controller === 'auth' && $method === 'logout') {
         Auth::requireLogin();
-    } elseif ($role === 'staff') {
-        Auth::requireStaffOrAdmin();
     } elseif ($role !== '') {
         Auth::requireRole($role);
     }
@@ -158,8 +154,7 @@ try {
     if ($verb === 'POST') {
         csrf_verify();
         foreach ($_POST as $field => $value) {
-            if (!is_string($value) && !($controller === 'cart' && $method === 'add'
-                && $field === 'flavor_allocations' && is_array($value))) {
+            if (!is_string($value)) {
                 http_response_code(400);
                 exit('Invalid form field.');
             }

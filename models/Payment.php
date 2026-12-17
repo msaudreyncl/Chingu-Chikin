@@ -27,22 +27,15 @@ class Payment
         return $row ?: null;
     }
 
-    /**
-     * Mark a payment as paid and record who collected it.
-     */
-    public static function updateStatus(int $orderId, string $status, ?int $collectedBy = null): void
+    public static function confirmCashPickup(int $orderId, int $adminId): bool
     {
-        $pdo  = Database::getConnection();
-        if ($status === 'paid' && $collectedBy !== null) {
-            $stmt = $pdo->prepare(
-                'UPDATE payments
-                 SET status = ?, amount_paid = amount_due, paid_at = NOW(), collected_by = ?
-                 WHERE order_id = ?'
-            );
-            $stmt->execute([$status, $collectedBy, $orderId]);
-        } else {
-            $stmt = $pdo->prepare('UPDATE payments SET status = ? WHERE order_id = ?');
-            $stmt->execute([$status, $orderId]);
-        }
+        $stmt = Database::getConnection()->prepare(
+            "UPDATE orders o INNER JOIN payments p ON p.order_id = o.order_id
+             SET p.status = 'paid', p.amount_paid = p.amount_due,
+                 p.paid_at = NOW(), p.collected_by = ?
+             WHERE o.order_id = ? AND o.status = 'ready' AND p.status = 'pending'"
+        );
+        $stmt->execute([$adminId, $orderId]);
+        return $stmt->rowCount() === 1;
     }
 }

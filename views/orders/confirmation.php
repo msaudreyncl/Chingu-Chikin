@@ -52,13 +52,6 @@ require __DIR__ . '/../layouts/header.php';
                         <div>
                             <div class="fw-semibold"><?= e($item['product_name']) ?></div>
                             <div class="text-muted small"><?= e($item['variant_label']) ?> × <?= (int) $item['quantity'] ?></div>
-                            <?php if (!empty($item['flavors'])): ?>
-                                <div class="text-muted small">
-                                    <?php foreach ($item['flavors'] as $f): ?>
-                                        <?= e($f['flavor_name']) ?> (<?= (int) $f['pieces_allocated'] ?>pcs)<?= !$f === end($item['flavors']) ? ', ' : '' ?>
-                                    <?php endforeach; ?>
-                                </div>
-                            <?php endif; ?>
                         </div>
                         <span class="cc-price"><?= format_currency((float) $item['line_total']) ?></span>
                     </div>

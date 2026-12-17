@@ -36,7 +36,7 @@ $pageTitle = 'Track Your Order';
                     <div class="mb-3">
                         <label class="form-label fw-semibold">Order Reference</label>
                         <input type="text" name="order_reference" class="form-control"
-                               placeholder="CC-20241215-0001"
+                               placeholder="CC-20261217-A1B2C3D4"
                                value="<?= e($_POST['order_reference'] ?? '') ?>"
                                style="text-transform:uppercase;" required>
                     </div>

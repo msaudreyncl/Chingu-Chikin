@@ -10,20 +10,12 @@ $extraJs   = ['public/assets/js/pickup-time.js'];
 require __DIR__ . '/../layouts/header.php';
 
 $cart     = $_SESSION['cart'] ?? [];
-$promo    = $_SESSION['promo'] ?? null;
 $subtotal = 0.0;
 foreach ($cart as $item) {
     $subtotal += (float) $item['line_total'];
 }
-$discount = 0.0;
-if ($promo) {
-    if ($promo['discount_type'] === 'flat') {
-        $discount = min((float) $promo['discount_amount'], $subtotal);
-    } else {
-        $discount = round($subtotal * ((float) $promo['discount_value'] / 100), 2);
-    }
-}
-$total = max(0.0, $subtotal - $discount);
+
+$total = $subtotal;
 ?>
 
 <?php if ($msg = flash('error')): ?>
@@ -124,13 +116,6 @@ $total = max(0.0, $subtotal - $discount);
                         <div>
                             <div class="fw-semibold small"><?= e($item['product_name']) ?></div>
                             <div class="text-muted small"><?= e($item['variant_label']) ?> × <?= (int) $item['quantity'] ?></div>
-                            <?php if (!empty($item['flavors'])): ?>
-                                <div class="text-muted" style="font-size:0.75rem;">
-                                    <?php foreach ($item['flavors'] as $f): ?>
-                                        <?= e($f['flavor_name']) ?> (<?= (int) $f['pieces'] ?>)
-                                    <?php endforeach; ?>
-                                </div>
-                            <?php endif; ?>
                         </div>
                         <span class="cc-price"><?= format_currency((float) $item['line_total']) ?></span>
                     </div>
@@ -140,12 +125,6 @@ $total = max(0.0, $subtotal - $discount);
                     <span>Subtotal</span>
                     <span><?= format_currency($subtotal) ?></span>
                 </div>
-                <?php if ($discount > 0): ?>
-                    <div class="d-flex justify-content-between mb-1 text-success">
-                        <span>Discount (<?= e($promo['code']) ?>)</span>
-                        <span>−<?= format_currency($discount) ?></span>
-                    </div>
-                <?php endif; ?>
                 <hr>
                 <div class="d-flex justify-content-between fs-5 fw-bold">
                     <span>Total</span>

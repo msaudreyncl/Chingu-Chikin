@@ -240,7 +240,6 @@ class AuthController
         $role = Auth::role() ?? 'customer';
         redirect(match ($role) {
             'admin'  => base_url('admin'),
-            'staff'  => base_url('staff'),
             default  => base_url('menu'),
         });
     }

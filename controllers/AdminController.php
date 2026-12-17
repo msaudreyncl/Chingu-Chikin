@@ -6,11 +6,10 @@
 require_once __DIR__ . '/../models/Category.php';
 require_once __DIR__ . '/../models/Product.php';
 require_once __DIR__ . '/../models/ProductVariant.php';
-require_once __DIR__ . '/../models/Flavor.php';
 require_once __DIR__ . '/../models/Order.php';
-require_once __DIR__ . '/../models/User.php';
-require_once __DIR__ . '/../models/PromoCode.php';
 require_once __DIR__ . '/../helpers/upload.php';
+
+require_once __DIR__ . '/../models/Payment.php';
 
 class AdminController
 {
@@ -201,9 +200,6 @@ class AdminController
         }
         $product['variants'] = ProductVariant::getAllByProductId($id);
         $categories = Category::getAll();
-        $allFlavors = Flavor::getAll();
-        $productFlavors = Flavor::getByProductId($id);
-        $productFlavorIds = array_column($productFlavors, 'flavor_id');
         require __DIR__ . '/../views/admin/products/edit.php';
     }
 
@@ -273,7 +269,6 @@ class AdminController
             'label'        => trim($_POST['label'] ?? ''),
             'piece_count'  => (int) ($_POST['piece_count'] ?? 0),
             'base_price'   => (float) ($_POST['base_price'] ?? 0),
-            'max_flavors'  => (int) ($_POST['max_flavors'] ?? 0),
             'is_available' => isset($_POST['is_available']) ? 1 : 0,
         ]);
 
@@ -295,7 +290,6 @@ class AdminController
             'label'        => trim($_POST['label'] ?? ''),
             'piece_count'  => (int) ($_POST['piece_count'] ?? 0),
             'base_price'   => (float) ($_POST['base_price'] ?? 0),
-            'max_flavors'  => (int) ($_POST['max_flavors'] ?? 0),
             'is_available' => isset($_POST['is_available']) ? 1 : 0,
         ]);
 
@@ -321,213 +315,6 @@ class AdminController
         redirect(base_url('admin/products/' . $productId . '/edit'));
     }
 
-    // ── FLAVORS ───────────────────────────────────────────────────
-
-    public function flavors(): void
-    {
-        Auth::requireRole('admin');
-        $flavors = Flavor::getAll();
-        require __DIR__ . '/../views/admin/flavors/index.php';
-    }
-
-    public function flavorsCreate(): void
-    {
-        Auth::requireRole('admin');
-        require __DIR__ . '/../views/admin/flavors/create.php';
-    }
-
-    public function flavorsStore(): void
-    {
-        Auth::requireRole('admin');
-        if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-            redirect(base_url('admin/flavors'));
-        }
-        $this->validateForm('flavors', 'admin/flavors/create');
-
-        Flavor::create([
-            'name'             => trim($_POST['name'] ?? ''),
-            'is_premium'       => isset($_POST['is_premium']) ? 1 : 0,
-            'surcharge_amount' => (float) ($_POST['surcharge_amount'] ?? 0),
-            'is_active'        => isset($_POST['is_active']) ? 1 : 0,
-        ]);
-
-        flash('success', 'Flavor created.');
-        redirect(base_url('admin/flavors'));
-    }
-
-    public function flavorsEdit(): void
-    {
-        Auth::requireRole('admin');
-        $id     = (int) ($_GET['id'] ?? 0);
-        $flavor = Flavor::findById($id);
-        if (!$flavor) {
-            flash('error', 'Flavor not found.');
-            redirect(base_url('admin/flavors'));
-        }
-        require __DIR__ . '/../views/admin/flavors/edit.php';
-    }
-
-    public function flavorsUpdate(): void
-    {
-        Auth::requireRole('admin');
-        if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-            redirect(base_url('admin/flavors'));
-        }
-        $this->validateForm('flavors', 'admin/flavors/' . (int) ($_POST['flavor_id'] ?? $_GET['id'] ?? 0) . '/edit');
-
-        $id = (int) ($_POST['flavor_id'] ?? 0);
-        Flavor::update($id, [
-            'name'             => trim($_POST['name'] ?? ''),
-            'is_premium'       => isset($_POST['is_premium']) ? 1 : 0,
-            'surcharge_amount' => (float) ($_POST['surcharge_amount'] ?? 0),
-            'is_active'        => isset($_POST['is_active']) ? 1 : 0,
-        ]);
-
-        flash('success', 'Flavor updated.');
-        redirect(base_url('admin/flavors'));
-    }
-
-    public function flavorsDestroy(): void
-    {
-        Auth::requireRole('admin');
-        if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-            redirect(base_url('admin/flavors'));
-        }
-        $id = (int) ($_POST['flavor_id'] ?? 0);
-        Flavor::softDelete($id);
-        flash('success', 'Flavor deactivated.');
-        redirect(base_url('admin/flavors'));
-    }
-
-    // ── PRODUCT FLAVORS (assign/unassign) ─────────────────────────
-
-    public function productFlavorsAssign(): void
-    {
-        Auth::requireRole('admin');
-        if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-            redirect(base_url('admin/products'));
-        }
-        $productId = (int) ($_POST['product_id'] ?? 0);
-        $flavorId  = (int) ($_POST['flavor_id'] ?? 0);
-        Flavor::assignToProduct($productId, $flavorId);
-        flash('success', 'Flavor assigned.');
-        redirect(base_url('admin/products/' . $productId . '/edit'));
-    }
-
-    public function productFlavorsUnassign(): void
-    {
-        Auth::requireRole('admin');
-        if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-            redirect(base_url('admin/products'));
-        }
-        $productId = (int) ($_POST['product_id'] ?? 0);
-        $flavorId  = (int) ($_POST['flavor_id'] ?? 0);
-        Flavor::unassignFromProduct($productId, $flavorId);
-        flash('success', 'Flavor unassigned.');
-        redirect(base_url('admin/products/' . $productId . '/edit'));
-    }
-
-    // ── USERS ─────────────────────────────────────────────────────
-
-    public function users(): void
-    {
-        Auth::requireRole('admin');
-        $users = User::getAll();
-        require __DIR__ . '/../views/admin/users/index.php';
-    }
-
-    public function updateUserRole(): void
-    {
-        Auth::requireRole('admin');
-        if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-            redirect(base_url('admin/users'));
-        }
-        $userId = (int) ($_POST['user_id'] ?? 0);
-        $role   = $_POST['role'] ?? '';
-        if (in_array($role, ['customer', 'staff', 'admin'], true)) {
-            User::updateRole($userId, $role);
-            flash('success', 'User role updated.');
-        }
-        redirect(base_url('admin/users'));
-    }
-
-    public function toggleUserActive(): void
-    {
-        Auth::requireRole('admin');
-        if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-            redirect(base_url('admin/users'));
-        }
-        $userId = (int) ($_POST['user_id'] ?? 0);
-        User::toggleActive($userId);
-        flash('success', 'User status toggled.');
-        redirect(base_url('admin/users'));
-    }
-
-    // ── PROMOS ────────────────────────────────────────────────────
-
-    public function promos(): void
-    {
-        Auth::requireRole('admin');
-        $promos = PromoCode::getAll();
-        require __DIR__ . '/../views/admin/promos/index.php';
-    }
-
-    public function promosCreate(): void
-    {
-        Auth::requireRole('admin');
-        require __DIR__ . '/../views/admin/promos/create.php';
-    }
-
-    public function promosStore(): void
-    {
-        Auth::requireRole('admin');
-        if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-            redirect(base_url('admin/promos'));
-        }
-        $this->validateForm('promos', 'admin/promos/create');
-        PromoCode::create(['is_active' => isset($_POST['is_active']) ? 1 : 0] + $_POST);
-        flash('success', 'Promo code created.');
-        redirect(base_url('admin/promos'));
-    }
-
-    public function promosEdit(): void
-    {
-        Auth::requireRole('admin');
-        $id    = (int) ($_GET['id'] ?? 0);
-        $promo = PromoCode::findById($id);
-        if (!$promo) {
-            flash('error', 'Promo not found.');
-            redirect(base_url('admin/promos'));
-        }
-        require __DIR__ . '/../views/admin/promos/edit.php';
-    }
-
-    public function promosUpdate(): void
-    {
-        Auth::requireRole('admin');
-        if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-            redirect(base_url('admin/promos'));
-        }
-        $this->validateForm('promos', 'admin/promos/' . (int) ($_POST['promo_code_id'] ?? $_GET['id'] ?? 0) . '/edit');
-        $id = (int) ($_POST['promo_code_id'] ?? 0);
-        PromoCode::update($id, ['is_active' => isset($_POST['is_active']) ? 1 : 0] + $_POST);
-        flash('success', 'Promo updated.');
-        redirect(base_url('admin/promos'));
-    }
-
-    public function promosDeactivate(): void
-    {
-        Auth::requireRole('admin');
-        if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-            redirect(base_url('admin/promos'));
-        }
-        $id = (int) ($_POST['promo_code_id'] ?? 0);
-        PromoCode::deactivate($id);
-        flash('success', 'Promo deactivated.');
-        redirect(base_url('admin/promos'));
-    }
-
-    // ── ORDERS (admin) ────────────────────────────────────────────
 
     public function orders(): void
     {
@@ -561,10 +348,22 @@ class AdminController
         }
         $id     = (int) ($_POST['order_id'] ?? 0);
         $status = $_POST['status'] ?? '';
-        $allowed = ['pending', 'preparing', 'ready', 'completed'];
-        if (in_array($status, $allowed, true)) {
-            Order::updateStatus($id, $status);
+        if (Order::advanceStatus($id, $status)) {
             flash('success', 'Order status updated.');
+        } else {
+            flash('error', 'The selected status is unavailable. Record cash payment before completing pickup.');
+        }
+        redirect(base_url('admin/orders/detail') . '?id=' . $id);
+    }
+
+    public function ordersConfirmPayment(): void
+    {
+        Auth::requireRole('admin');
+        $id = (int) ($_POST['order_id'] ?? 0);
+        if (Payment::confirmCashPickup($id, (int) Auth::user()['user_id'])) {
+            flash('success', 'Cash payment recorded.');
+        } else {
+            flash('error', 'Only a ready order with a pending payment can be paid.');
         }
         redirect(base_url('admin/orders/detail') . '?id=' . $id);
     }
@@ -601,15 +400,11 @@ class AdminController
             redirect(base_url('admin/reports'));
         }
 
-        require_once __DIR__ . '/../models/PromoCode.php';
-        require_once __DIR__ . '/../models/Flavor.php';
 
         $summary         = Order::getSummary($dateFrom, $dateTo);
         $topProducts     = Order::getTopProducts($dateFrom, $dateTo);
         $categoryRevenue = Order::getCategoryRevenue($dateFrom, $dateTo);
         $weeklyTrend     = Order::getWeeklyTrend(7);
-        $promoUsage      = PromoCode::getUsageSummary($dateFrom, $dateTo);
-        $popularFlavors  = Flavor::getPopularFlavors($dateFrom, $dateTo);
 
         require __DIR__ . '/../views/admin/reports/index.php';
     }
@@ -626,47 +421,15 @@ class AdminController
                 'description' => ['Description', 'text', 16000, false],
                 'category_id' => ['Category', 'integer', [1, 4294967295], true],
             ],
-            'flavors' => [
-                'name' => ['Flavor name', 'text', 80, true],
-                'surcharge_amount' => ['Surcharge', 'money', 0, false],
-            ],
-            'promos' => [
-                'code' => ['Promo code', 'text', 50, true],
-                'description' => ['Description', 'text', 16000, false],
-                'discount_type' => ['Discount type', 'choice', ['flat', 'percentage'], true],
-                'discount_value' => ['Discount', 'money', 0.01, true],
-                'min_order_amount' => ['Minimum order', 'money', 0, false],
-                'max_uses' => ['Maximum uses', 'integer', [1, 4294967295], false],
-                'per_user_limit' => ['Per-user limit', 'integer', [1, 4294967295], false],
-                'valid_from' => ['Start date', 'date', null, true],
-                'valid_until' => ['End date', 'date', null, true],
-            ],
             'variants' => [
                 'label' => ['Variant label', 'text', 80, true],
                 'piece_count' => ['Pieces', 'integer', [0, 65535], true],
-                'max_flavors' => ['Maximum flavors', 'integer', [0, 255], true],
                 'base_price' => ['Price', 'money', 0.01, true],
             ],
         };
         $errors = validate_fields($_POST, $rules);
-        if ($resource === 'variants' && !$errors
-            && (int) $_POST['max_flavors'] > (int) $_POST['piece_count']) {
-            $errors['max_flavors'] = 'Maximum flavors cannot exceed the number of pieces.';
-        }
         if ($resource === 'products' && !$errors && !Category::findById((int) $_POST['category_id'])) {
             $errors['category_id'] = 'Select an existing category.';
-        }
-        if ($resource === 'promos' && !$errors) {
-            if ($_POST['valid_until'] < $_POST['valid_from']) {
-                $errors['valid_until'] = 'End date must be on or after the start date.';
-            }
-            if ($_POST['discount_type'] === 'percentage' && (float) $_POST['discount_value'] > 100) {
-                $errors['discount_value'] = 'A percentage discount cannot exceed 100.';
-            }
-            $existing = PromoCode::findByCode($_POST['code']);
-            if ($existing && (int) $existing['promo_code_id'] !== (int) ($_POST['promo_code_id'] ?? 0)) {
-                $errors['code'] = 'That promo code is already in use.';
-            }
         }
         if ($errors) {
             $_SESSION['_form_errors'] = $errors;

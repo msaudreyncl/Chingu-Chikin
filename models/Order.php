@@ -3,29 +3,13 @@
  * models/Order.php
  */
 
-require_once __DIR__ . '/../config/database.php';
+require_once __DIR__ . '/Payment.php';
 
 class Order
 {
-    /**
-     * Generates a unique order reference: CC-YYYYMMDD-NNNN
-     */
-    public static function generateReference(): string
+    private static function generateReference(): string
     {
-        $pdo  = Database::getConnection();
-        $date = date('Ymd');
-        $like = 'CC-' . $date . '-%';
-        $stmt = $pdo->prepare(
-            'SELECT MAX(order_reference) FROM orders WHERE order_reference LIKE ?'
-        );
-        $stmt->execute([$like]);
-        $max = $stmt->fetchColumn();
-        $seq = 1;
-        if ($max) {
-            $parts = explode('-', $max);
-            $seq   = (int) end($parts) + 1;
-        }
-        return 'CC-' . $date . '-' . str_pad((string) $seq, 4, '0', STR_PAD_LEFT);
+        return 'CC-' . date('Ymd') . '-' . strtoupper(bin2hex(random_bytes(4)));
     }
 
     /**
@@ -34,10 +18,9 @@ class Order
      * @param array      $data      pickup_name, pickup_contact, pickup_type,
      *                              preferred_pickup_time, notes, user_id
      * @param array      $cartItems Items from $_SESSION['cart']
-     * @param array|null $promo     Applied promo from $_SESSION['promo'] or null
      * @return int  New order_id
      */
-    public static function create(array $data, array $cartItems, ?array $promo): int
+    public static function create(array $data, array $cartItems): int
     {
         $pdo = Database::getConnection();
         $pdo->beginTransaction();
@@ -48,24 +31,17 @@ class Order
                 $subtotal += (float) $item['line_total'];
             }
 
-            $discountAmount = 0.0;
-            $promoCodeId    = null;
-            if ($promo) {
-                $discountAmount = (float) $promo['discount_amount'];
-                $promoCodeId    = (int) $promo['promo_code_id'];
-            }
-            $totalAmount = max(0.0, $subtotal - $discountAmount);
-
+            $totalAmount = $subtotal;
             $reference = self::generateReference();
 
             // 1. INSERT orders
             $stmt = $pdo->prepare(
                 'INSERT INTO orders
                  (user_id, order_reference, status, pickup_name, pickup_contact, pickup_type,
-                  preferred_pickup_time, promo_code_id, discount_amount, subtotal, total_amount, notes)
+                  preferred_pickup_time, subtotal, total_amount, notes)
                  VALUES
                  (:user_id, :ref, \'pending\', :pickup_name, :pickup_contact, :pickup_type,
-                  :pickup_time, :promo_id, :discount, :subtotal, :total, :notes)'
+                  :pickup_time, :subtotal, :total, :notes)'
             );
             $stmt->execute([
                 ':user_id'      => (int) $data['user_id'],
@@ -74,72 +50,28 @@ class Order
                 ':pickup_contact'=> $data['pickup_contact'],
                 ':pickup_type'  => $data['pickup_type'],
                 ':pickup_time'  => $data['preferred_pickup_time'] ?? null,
-                ':promo_id'     => $promoCodeId,
-                ':discount'     => $discountAmount,
                 ':subtotal'     => $subtotal,
                 ':total'        => $totalAmount,
                 ':notes'        => $data['notes'] ?? null,
             ]);
             $orderId = (int) $pdo->lastInsertId();
 
-            // 2. INSERT order_items + order_item_flavors
+            $itemStmt = $pdo->prepare(
+                'INSERT INTO order_items (order_id, variant_id, variant_label, quantity, unit_price, line_total)
+                 VALUES (?, ?, ?, ?, ?, ?)'
+            );
             foreach ($cartItems as $item) {
-                $flavorSurcharge = (float) $item['item_surcharge'];
-                $lineTotal       = (float) $item['line_total'];
-                $itemStmt        = $pdo->prepare(
-                    'INSERT INTO order_items
-                     (order_id, variant_id, quantity, unit_price, flavor_surcharge, line_total)
-                     VALUES (?, ?, ?, ?, ?, ?)'
-                );
                 $itemStmt->execute([
                     $orderId,
                     (int) $item['variant_id'],
+                    $item['variant_label'],
                     (int) $item['quantity'],
                     (float) $item['unit_price'],
-                    $flavorSurcharge,
-                    $lineTotal,
+                    (float) $item['line_total'],
                 ]);
-                $orderItemId = (int) $pdo->lastInsertId();
-
-                // Flavors
-                if (!empty($item['flavors'])) {
-                    $fStmt = $pdo->prepare(
-                        'INSERT INTO order_item_flavors
-                         (order_item_id, flavor_id, pieces_allocated, surcharge_per_piece, line_surcharge)
-                         VALUES (?, ?, ?, ?, ?)'
-                    );
-                    foreach ($item['flavors'] as $f) {
-                        $lineSurcharge = (float) $f['pieces'] * (float) $f['surcharge_per_piece'];
-                        $fStmt->execute([
-                            $orderItemId,
-                            (int) $f['flavor_id'],
-                            (int) $f['pieces'],
-                            (float) $f['surcharge_per_piece'],
-                            $lineSurcharge,
-                        ]);
-                    }
-                }
             }
 
-            // 3. INSERT payment
-            $pStmt = $pdo->prepare(
-                'INSERT INTO payments (order_id, method, status, amount_due)
-                 VALUES (?, \'cash_on_pickup\', \'pending\', ?)'
-            );
-            $pStmt->execute([$orderId, $totalAmount]);
-
-            // 4. Promo code use
-            if ($promo && $promoCodeId) {
-                $puStmt = $pdo->prepare(
-                    'INSERT INTO promo_code_uses (promo_code_id, user_id, order_id) VALUES (?, ?, ?)'
-                );
-                $puStmt->execute([$promoCodeId, (int) $data['user_id'], $orderId]);
-
-                $incStmt = $pdo->prepare(
-                    'UPDATE promo_codes SET times_used = times_used + 1 WHERE promo_code_id = ?'
-                );
-                $incStmt->execute([$promoCodeId]);
-            }
+            Payment::create($orderId, $totalAmount);
 
             $pdo->commit();
             return $orderId;
@@ -162,7 +94,7 @@ class Order
     }
 
     /**
-     * Returns full order detail: order + items + variants + flavors + payment.
+     * Returns full order detail: order + items + variants + payment.
      */
     public static function findDetailById(int $id): ?array
     {
@@ -170,11 +102,9 @@ class Order
 
         // Order row
         $oStmt = $pdo->prepare(
-            'SELECT o.*, u.name AS customer_name, u.email AS customer_email,
-                    pc.code AS promo_code
+            'SELECT o.*, u.name AS customer_name, u.email AS customer_email
              FROM orders o
              INNER JOIN users u ON u.user_id = o.user_id
-             LEFT JOIN promo_codes pc ON pc.promo_code_id = o.promo_code_id
              WHERE o.order_id = ?'
         );
         $oStmt->execute([$id]);
@@ -185,7 +115,7 @@ class Order
 
         // Items
         $iStmt = $pdo->prepare(
-            'SELECT oi.*, pv.label AS variant_label, p.name AS product_name, p.product_id
+            'SELECT oi.*, p.name AS product_name, p.product_id
              FROM order_items oi
              INNER JOIN product_variants pv ON pv.variant_id = oi.variant_id
              INNER JOIN products p ON p.product_id = pv.product_id
@@ -195,27 +125,8 @@ class Order
         $iStmt->execute([$id]);
         $items = $iStmt->fetchAll(PDO::FETCH_ASSOC);
 
-        // Flavors per item
-        $fStmt = $pdo->prepare(
-            'SELECT oif.*, f.name AS flavor_name, f.is_premium
-             FROM order_item_flavors oif
-             INNER JOIN flavors f ON f.flavor_id = oif.flavor_id
-             WHERE oif.order_item_id = ?
-             ORDER BY oif.pieces_allocated DESC'
-        );
-        foreach ($items as &$item) {
-            $fStmt->execute([(int) $item['order_item_id']]);
-            $item['flavors'] = $fStmt->fetchAll(PDO::FETCH_ASSOC);
-        }
-        unset($item);
-
-        // Payment
-        $pStmt = $pdo->prepare('SELECT * FROM payments WHERE order_id = ?');
-        $pStmt->execute([$id]);
-        $payment = $pStmt->fetch(PDO::FETCH_ASSOC);
-
-        $order['items']   = $items;
-        $order['payment'] = $payment ?: null;
+        $order['items'] = $items;
+        $order['payment'] = Payment::findByOrderId($id);
 
         return $order;
     }
@@ -246,11 +157,20 @@ class Order
         return $row ?: null;
     }
 
-    public static function updateStatus(int $orderId, string $status): void
+    public static function advanceStatus(int $orderId, string $status): bool
     {
-        $pdo  = Database::getConnection();
-        $stmt = $pdo->prepare('UPDATE orders SET status = ? WHERE order_id = ?');
-        $stmt->execute([$status, $orderId]);
+        $previous = ['preparing' => 'pending', 'ready' => 'preparing', 'completed' => 'ready'];
+        if (!isset($previous[$status])) {
+            return false;
+        }
+
+        $stmt = Database::getConnection()->prepare(
+            "UPDATE orders o INNER JOIN payments p ON p.order_id = o.order_id
+             SET o.status = ?
+             WHERE o.order_id = ? AND o.status = ? AND p.status = ?"
+        );
+        $stmt->execute([$status, $orderId, $previous[$status], $status === 'completed' ? 'paid' : 'pending']);
+        return $stmt->rowCount() === 1;
     }
 
     /**
@@ -264,43 +184,16 @@ class Order
     ): bool {
         $pdo  = Database::getConnection();
 
-        // Check current status
-        $check = $pdo->prepare('SELECT status, promo_code_id FROM orders WHERE order_id = ?');
-        $check->execute([$orderId]);
-        $order = $check->fetch(PDO::FETCH_ASSOC);
-        if (!$order || !in_array($order['status'], $allowedStatuses, true)) {
-            return false;
-        }
-
-        $pdo->beginTransaction();
-        try {
-            $stmt = $pdo->prepare(
-                'UPDATE orders
-                 SET status = \'cancelled\', cancelled_by = ?, cancelled_at = NOW(), cancellation_reason = ?
-                 WHERE order_id = ?'
-            );
-            $stmt->execute([$cancelledBy, $reason, $orderId]);
-
-            $pdo->prepare('UPDATE payments SET status = \'cancelled\' WHERE order_id = ?')
-                ->execute([$orderId]);
-
-            if ($order['promo_code_id']) {
-                $pdo->prepare('DELETE FROM promo_code_uses WHERE order_id = ?')
-                    ->execute([$orderId]);
-                $pdo->prepare(
-                    'UPDATE promo_codes SET times_used = GREATEST(times_used - 1, 0) WHERE promo_code_id = ?'
-                )->execute([$order['promo_code_id']]);
-            }
-
-            $pdo->commit();
-            return true;
-        } catch (Throwable $e) {
-            $pdo->rollBack();
-            throw $e;
-        }
+        $placeholders = implode(', ', array_fill(0, count($allowedStatuses), '?'));
+        $stmt = $pdo->prepare(
+            "UPDATE orders o INNER JOIN payments p ON p.order_id = o.order_id
+             SET o.status = 'cancelled', o.cancelled_by = ?, o.cancelled_at = NOW(),
+                 o.cancellation_reason = ?, p.status = 'cancelled'
+             WHERE o.order_id = ? AND p.status = 'pending' AND o.status IN ($placeholders)"
+        );
+        $stmt->execute([$cancelledBy, $reason, $orderId, ...$allowedStatuses]);
+        return $stmt->rowCount() > 0;
     }
-
-    // ── Reports ──────────────────────────────────────────────────
 
     public static function getSummary(string $dateFrom, string $dateTo): array
     {

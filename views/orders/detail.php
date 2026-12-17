@@ -95,28 +95,6 @@ require __DIR__ . '/../layouts/header.php';
                                 <td>
                                     <div class="fw-semibold"><?= e($item['product_name']) ?></div>
                                     <div class="text-muted small"><?= e($item['variant_label']) ?></div>
-                                    <?php if (!empty($item['flavors'])): ?>
-                                        <table class="table table-sm mb-0 mt-1">
-                                            <thead class="table-light">
-                                                <tr>
-                                                    <th class="small py-1">Flavor</th>
-                                                    <th class="small py-1 text-center">Pcs</th>
-                                                    <th class="small py-1 text-end">Surcharge</th>
-                                                </tr>
-                                            </thead>
-                                            <tbody>
-                                                <?php foreach ($item['flavors'] as $f): ?>
-                                                    <tr>
-                                                        <td class="small py-1"><?= e($f['flavor_name']) ?></td>
-                                                        <td class="small py-1 text-center"><?= (int) $f['pieces_allocated'] ?></td>
-                                                        <td class="small py-1 text-end">
-                                                            <?= $f['line_surcharge'] > 0 ? format_currency((float) $f['line_surcharge']) : '—' ?>
-                                                        </td>
-                                                    </tr>
-                                                <?php endforeach; ?>
-                                            </tbody>
-                                        </table>
-                                    <?php endif; ?>
                                 </td>
                                 <td class="text-center align-middle"><?= (int) $item['quantity'] ?></td>
                                 <td class="text-end align-middle cc-price"><?= format_currency((float) $item['unit_price']) ?></td>
@@ -140,7 +118,7 @@ require __DIR__ . '/../layouts/header.php';
                 </div>
                 <?php if ((float) $order['discount_amount'] > 0): ?>
                     <div class="d-flex justify-content-between mb-2 text-success">
-                        <span>Discount<?= $order['promo_code'] ? ' (' . e($order['promo_code']) . ')' : '' ?></span>
+                        <span>Discount</span>
                         <span>−<?= format_currency((float) $order['discount_amount']) ?></span>
                     </div>
                 <?php endif; ?>

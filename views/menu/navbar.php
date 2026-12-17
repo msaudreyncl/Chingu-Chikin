@@ -35,7 +35,7 @@ $cartCount = array_sum(array_column($_SESSION['cart'] ?? [], 'quantity'));
                 <?php if ($user): ?>
                     <?php if ($user['role'] === 'customer'): ?>
                         <a href="<?= e(base_url('auth/profile')) ?>">Edit Profile</a>
-                    <?php elseif (in_array($user['role'], ['admin', 'staff'], true)): ?>
+                    <?php elseif ($user['role'] === 'admin'): ?>
                         <a href="<?= e(base_url($user['role'])) ?>"><?= e(ucfirst($user['role'])) ?> Panel</a>
                     <?php endif; ?>
                     <form method="post" action="<?= e(base_url('auth/logout')) ?>">

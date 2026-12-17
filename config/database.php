@@ -12,7 +12,7 @@ class Database
     // ── Connection settings ────────────────────────────────────
     private static string $host    = '127.0.0.1';
     private static string $port    = '3306';
-    private static string $dbname  = 'chingu_chikin';
+    private static string $dbname  = 'chingu_chikin_dbms';
     private static string $user    = 'root';
     private static string $pass    = '';
     private static string $charset = 'utf8mb4';

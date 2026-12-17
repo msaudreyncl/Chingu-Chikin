@@ -46,15 +46,14 @@ class ProductVariant
     {
         $pdo  = Database::getConnection();
         $stmt = $pdo->prepare(
-            'INSERT INTO product_variants (product_id, label, piece_count, base_price, max_flavors, is_available)
-             VALUES (:product_id, :label, :piece_count, :base_price, :max_flavors, :is_available)'
+            'INSERT INTO product_variants (product_id, label, piece_count, base_price, is_available)
+             VALUES (:product_id, :label, :piece_count, :base_price, :is_available)'
         );
         $stmt->execute([
             ':product_id'   => (int) $data['product_id'],
             ':label'        => $data['label'],
             ':piece_count'  => (int) ($data['piece_count'] ?? 0),
             ':base_price'   => (float) $data['base_price'],
-            ':max_flavors'  => (int) ($data['max_flavors'] ?? 0),
             ':is_available' => (int) ($data['is_available'] ?? 1),
         ]);
         return (int) $pdo->lastInsertId();
@@ -66,14 +65,13 @@ class ProductVariant
         $stmt = $pdo->prepare(
             'UPDATE product_variants
              SET label = :label, piece_count = :piece_count, base_price = :base_price,
-                 max_flavors = :max_flavors, is_available = :is_available
+                 is_available = :is_available
              WHERE variant_id = :id'
         );
         $stmt->execute([
             ':label'        => $data['label'],
             ':piece_count'  => (int) ($data['piece_count'] ?? 0),
             ':base_price'   => (float) $data['base_price'],
-            ':max_flavors'  => (int) ($data['max_flavors'] ?? 0),
             ':is_available' => (int) ($data['is_available'] ?? 1),
             ':id'           => $id,
         ]);

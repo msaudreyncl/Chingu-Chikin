@@ -49,10 +49,7 @@ require __DIR__ . '/../layouts/header.php';
     $navItems = [
         ['url' => 'admin/categories',  'icon' => '🗂️',  'label' => 'Categories'],
         ['url' => 'admin/products',    'icon' => '🍗',  'label' => 'Products'],
-        ['url' => 'admin/flavors',     'icon' => '🌶️', 'label' => 'Flavors'],
         ['url' => 'admin/orders',      'icon' => '📋',  'label' => 'Orders'],
-        ['url' => 'admin/users',       'icon' => '👥',  'label' => 'Users'],
-        ['url' => 'admin/promos',      'icon' => '🏷️', 'label' => 'Promo Codes'],
         ['url' => 'admin/reports',     'icon' => '📊',  'label' => 'Reports'],
     ];
     foreach ($navItems as $item):

@@ -4,9 +4,6 @@
  */
 
 require_once __DIR__ . '/../models/Order.php';
-require_once __DIR__ . '/../models/OrderItem.php';
-require_once __DIR__ . '/../models/Payment.php';
-require_once __DIR__ . '/../models/PromoCode.php';
 
 class OrderController
 {
@@ -104,7 +101,6 @@ class OrderController
             redirect(base_url('checkout'));
         }
 
-        $promo = $_SESSION['promo'] ?? null;
 
         try {
             $orderId = Order::create([
@@ -114,10 +110,10 @@ class OrderController
                 'pickup_type'            => $pickupType,
                 'preferred_pickup_time'  => $pickupTime,
                 'notes'                  => $notes ?: null,
-            ], $cart, $promo);
+            ], $cart);
 
-            // Clear cart + promo from session
-            unset($_SESSION['cart'], $_SESSION['promo']);
+            // Clear the cart after the transaction commits.
+            unset($_SESSION['cart']);
 
             $_SESSION['last_order_id'] = $orderId;
             redirect(base_url('orders/confirmation'));

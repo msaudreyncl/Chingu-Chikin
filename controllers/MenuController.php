@@ -6,7 +6,6 @@
 require_once __DIR__ . '/../models/Category.php';
 require_once __DIR__ . '/../models/Product.php';
 require_once __DIR__ . '/../models/ProductVariant.php';
-require_once __DIR__ . '/../models/Flavor.php';
 
 class MenuController
 {
@@ -51,7 +50,6 @@ class MenuController
             return;
         }
 
-        $flavors = Flavor::getByProductId($id);
 
         require __DIR__ . '/../views/menu/product.php';
     }

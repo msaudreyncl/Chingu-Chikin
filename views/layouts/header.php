@@ -55,11 +55,6 @@ if ($user) {
             </ul>
 
             <ul class="navbar-nav mb-2 mb-lg-0 align-items-lg-center gap-1">
-                <?php if ($user && $user['role'] === 'staff'): ?>
-                    <li class="nav-item">
-                        <a class="nav-link" href="<?= e(base_url('staff')) ?>">Staff Panel</a>
-                    </li>
-                <?php endif; ?>
                 <?php if ($user && $user['role'] === 'admin'): ?>
                     <li class="nav-item">
                         <a class="nav-link" href="<?= e(base_url('admin')) ?>">Admin Panel</a>

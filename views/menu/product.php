@@ -4,12 +4,11 @@
  *
  * Product detail page. Variables supplied by MenuController::product():
  *   $product  — product row + variants array
- *   $flavors  — array of active flavors for this product
  */
 
 $pageTitle = e($product['name']);
 $extraCss  = ['public/assets/css/menu.css'];
-$extraJs   = ['public/assets/js/flavor-picker.js'];
+$extraJs   = ['public/assets/js/variant-picker.js'];
 
 require __DIR__ . '/../layouts/header.php';
 
@@ -17,15 +16,6 @@ $user       = current_user();
 $imageSrc   = !empty($product['image_path'])
     ? base_url($product['image_path'])
     : base_url('public/assets/images/placeholder.jpg');
-$hasFlavors = !empty($flavors);
-// Check if any variant supports flavor picking
-$anyVariantHasFlavors = false;
-foreach ($product['variants'] as $v) {
-    if ((int) $v['max_flavors'] > 0) {
-        $anyVariantHasFlavors = true;
-        break;
-    }
-}
 ?>
 
 <nav aria-label="breadcrumb" class="mb-3">
@@ -76,8 +66,6 @@ foreach ($product['variants'] as $v) {
                             <input type="radio" class="btn-check" name="variant_id"
                                    id="variant_<?= (int) $variant['variant_id'] ?>"
                                    value="<?= (int) $variant['variant_id'] ?>"
-                                   data-piece-count="<?= (int) $variant['piece_count'] ?>"
-                                   data-max-flavors="<?= (int) $variant['max_flavors'] ?>"
                                    data-price="<?= (float) $variant['base_price'] ?>"
                                    <?= $i === 0 ? 'checked' : '' ?>>
                             <label class="btn btn-outline-secondary"
@@ -100,43 +88,6 @@ foreach ($product['variants'] as $v) {
                     </div>
                 </div>
 
-                <?php if ($hasFlavors && $anyVariantHasFlavors): ?>
-                    <!-- Flavor picker (shown/hidden by JS based on selected variant) -->
-                    <div id="flavorPickerSection" class="mb-3">
-                        <label class="form-label fw-semibold">Choose Your Flavors</label>
-                        <div id="flavorPickerInfo" class="text-muted small mb-2">
-                            <!-- JS fills: "Select up to X flavors for Y pieces" -->
-                        </div>
-                        <div id="flavorPickerInfo2" class="text-muted small mb-2">
-                            Remaining pieces: <strong id="remainingPieces">0</strong>
-                            &nbsp;|&nbsp; Surcharge: <strong id="totalSurcharge">₱0.00</strong>
-                        </div>
-                        <div class="row g-2" id="flavorInputs">
-                            <?php foreach ($flavors as $flavor): ?>
-                                <div class="col-6 col-sm-4">
-                                    <div class="p-2 border rounded flavor-item <?= $flavor['is_premium'] ? 'border-warning' : '' ?>">
-                                        <div class="d-flex justify-content-between align-items-center mb-1">
-                                            <span class="small fw-semibold"><?= e($flavor['name']) ?></span>
-                                            <?php if ($flavor['is_premium']): ?>
-                                                <span class="badge bg-warning text-dark" style="font-size:0.65rem;">
-                                                    +<?= format_currency((float) $flavor['surcharge_amount']) ?>/pc
-                                                </span>
-                                            <?php endif; ?>
-                                        </div>
-                                        <input type="number"
-                                               class="form-control form-control-sm flavor-input"
-                                               name="flavor_allocations[<?= (int) $flavor['flavor_id'] ?>]"
-                                               data-flavor-id="<?= (int) $flavor['flavor_id'] ?>"
-                                               data-surcharge="<?= (float) $flavor['surcharge_amount'] ?>"
-                                               value="0" min="0" placeholder="0">
-                                    </div>
-                                </div>
-                            <?php endforeach; ?>
-                        </div>
-                        <div id="flavorError" class="text-danger small mt-2 d-none"></div>
-                    </div>
-                <?php endif; ?>
-
                 <!-- Selected variant summary -->
                 <div class="mb-3">
                     <div class="p-3 bg-light rounded">
@@ -145,10 +96,6 @@ foreach ($product['variants'] as $v) {
                             <strong class="cc-price" id="displayUnitPrice">
                                 <?= format_currency((float) ($product['variants'][0]['base_price'] ?? 0)) ?>
                             </strong>
-                        </div>
-                        <div class="d-flex justify-content-between">
-                            <span>Flavor surcharge:</span>
-                            <strong class="cc-price" id="displaySurcharge">₱0.00</strong>
                         </div>
                         <hr class="my-1">
                         <div class="d-flex justify-content-between fs-5">
@@ -160,24 +107,17 @@ foreach ($product['variants'] as $v) {
                     </div>
                 </div>
 
-                <?php if ($user): ?>
+                <?php if (($user['role'] ?? null) === 'customer'): ?>
                     <button type="submit" id="addToCartBtn" class="btn btn-cc-primary btn-lg w-100">
                         🛒 Add to Cart
                     </button>
-                <?php else: ?>
+                <?php elseif (!$user): ?>
                     <a href="<?= e(base_url('auth/login')) ?>" class="btn btn-cc-primary btn-lg w-100">
                         Sign In to Order
                     </a>
                 <?php endif; ?>
             </form>
 
-            <!-- Pass flavor + variant data to JS -->
-            <?php if ($hasFlavors && $anyVariantHasFlavors): ?>
-                <script>
-                const CC_VARIANTS = <?= json_encode(array_values($product['variants'])) ?>;
-                const CC_FLAVORS  = <?= json_encode(array_values($flavors)) ?>;
-                </script>
-            <?php endif; ?>
         <?php endif; ?>
     </div>
 </div>

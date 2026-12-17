@@ -85,7 +85,7 @@ class Auth
      * Redirects unauthenticated visitors to login; authenticated users
      * with the wrong role are sent to their own dashboard (or home).
      *
-     * @param string $role  One of: 'customer', 'staff', 'admin'
+     * @param string $role  One of: 'customer', 'admin'
      */
     public static function requireRole(string $role): void
     {
@@ -97,22 +97,6 @@ class Auth
         if (self::role() !== $role) {
             // Logged in but wrong role — send to their own landing page.
             self::redirect(base_url(self::defaultPageForRole(self::role() ?? '')));
-        }
-    }
-
-    /**
-     * Convenience wrapper — requires the visitor to be either staff or admin.
-     */
-    public static function requireStaffOrAdmin(): void
-    {
-        if (!self::isLoggedIn()) {
-            $_SESSION['redirect_after_login'] = ($_SERVER['REQUEST_METHOD'] ?? '') === 'GET' ? ($_SERVER['REQUEST_URI'] ?? '') : '';
-            self::redirect(base_url('auth/login'));
-        }
-
-        $role = self::role();
-        if ($role !== 'staff' && $role !== 'admin') {
-            self::redirect(base_url('menu'));
         }
     }
 
@@ -170,7 +154,6 @@ class Auth
     {
         return match ($role) {
             'admin'  => '/admin',
-            'staff'  => '/staff',
             default  => '/',
         };
     }
