@@ -193,12 +193,3 @@ Chingu-Chikin/
 ## Scope and limitations
 
 Chingu Chikin focuses on online food ordering, restaurant pickup, Cash on Pickup payment recording, and basic sales reporting. Delivery services, rider tracking, online payment gateways, and automated inventory deduction are outside the current scope.
-
-## Developers
-
-Polytechnic University of the Philippines — Bachelor of Science in Computer Engineering
-
-- Ronejolene Veron T. Bungag
-- Jimuel A. Castro
-- Kiel Eidrienn S. Flores
-- Arianne P. Sales
