@@ -26,7 +26,7 @@ require __DIR__ . '/../../layouts/admin_header.php';
                     <tr>
                         <td>
                             <div class="d-flex align-items-center gap-2">
-                                <img src="<?= e(base_url($p['image_path'] ?: 'public/assets/images/placeholder.jpg')) ?>"
+                                <img src="<?= e(image_url($p['image_path'] ?: 'public/assets/images/placeholder.jpg')) ?>"
                                      style="width:40px;height:40px;object-fit:cover;border-radius:4px;" alt="">
                                 <div>
                                     <div class="fw-semibold"><?= e($p['name']) ?></div>

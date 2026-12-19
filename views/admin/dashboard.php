@@ -156,7 +156,7 @@ require __DIR__ . '/../layouts/admin_header.php';
                 <div class="py-2">
                     <?php foreach ($topProducts as $p): ?>
                         <div class="seller">
-                            <img src="<?= e(base_url(!empty($p['image_path']) ? $p['image_path'] : 'public/assets/images/placeholder.jpg')) ?>" alt="">
+                            <img src="<?= e(image_url(!empty($p['image_path']) ? $p['image_path'] : 'public/assets/images/placeholder.jpg')) ?>" alt="">
                             <div>
                                 <div class="name"><?= e($p['product_name']) ?></div>
                                 <?php if (isset($p['total_revenue'])): ?><div class="sub"><?= format_currency((float) $p['total_revenue']) ?></div><?php endif; ?>

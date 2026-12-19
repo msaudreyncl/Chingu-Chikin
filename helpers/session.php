@@ -78,8 +78,19 @@ function redirect(string $url): never
 function base_url(string $path = ''): string
 {
     // Derive from SCRIPT_NAME: /Chingu-Chikin/index.php → /Chingu-Chikin
-    $base = rtrim(dirname($_SERVER['SCRIPT_NAME']), '/');
+    $base = rtrim(str_replace('\\', '/', dirname($_SERVER['SCRIPT_NAME'])), '/');
     return $base . '/' . ltrim($path, '/');
+}
+
+/**
+ * Resolve locally bundled product photos and Cloudinary image URLs.
+ */
+function image_url(string $path): string
+{
+    if (str_starts_with($path, 'https://res.cloudinary.com/')) {
+        return $path;
+    }
+    return base_url($path);
 }
 
 /**

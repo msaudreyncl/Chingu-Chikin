@@ -1,0 +1,11 @@
+.git
+.agents
+.codex
+.aws
+.vercel
+.env
+.env.*
+database/
+scripts/
+*.sql
+*.md

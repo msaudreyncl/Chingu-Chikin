@@ -5,7 +5,7 @@ $menuHref = base_url() . '#menu';
 require __DIR__ . '/icons.php';
 
 $imageSrc   = !empty($product['image_path'])
-    ? base_url($product['image_path'])
+    ? image_url($product['image_path'])
     : base_url('public/assets/images/placeholder.jpg');
 
 $variants = $product['is_available'] ? $product['variants'] : [];

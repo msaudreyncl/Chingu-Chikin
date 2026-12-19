@@ -51,7 +51,7 @@ require __DIR__ . '/../../layouts/admin_header.php';
                         <label class="form-label fw-semibold">Image</label>
                         <?php if ($product['image_path']): ?>
                             <div class="mb-2">
-                                <img src="<?= e(base_url($product['image_path'])) ?>" style="height:60px;border-radius:4px;" alt="">
+                                <img src="<?= e(image_url($product['image_path'])) ?>" style="height:60px;border-radius:4px;" alt="">
                             </div>
                         <?php endif; ?>
                         <input type="file" name="image" class="form-control<?= invalid_class($formErrors, 'image') ?>" accept="image/*"><?= field_feedback($formErrors, 'image') ?>

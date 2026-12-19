@@ -1,0 +1,25 @@
+FROM php:8.3-apache
+
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends libonig-dev ca-certificates \
+    && docker-php-ext-install -j"$(nproc)" pdo_mysql mbstring \
+    && pecl install redis \
+    && docker-php-ext-enable redis \
+    && a2enmod rewrite headers access_compat \
+    && printf '<Directory /var/www/html>\nAllowOverride All\nRequire all granted\n</Directory>\n' > /etc/apache2/conf-available/chingu-chikin.conf \
+    && a2enconf chingu-chikin \
+    && rm -rf /var/lib/apt/lists/*
+
+WORKDIR /var/www/html
+COPY index.php .htaccess ./
+COPY config/ config/
+COPY controllers/ controllers/
+COPY helpers/ helpers/
+COPY middleware/ middleware/
+COPY models/ models/
+COPY views/ views/
+COPY public/ public/
+RUN sed -i 's|RewriteBase /Chingu-Chikin/|RewriteBase /|' .htaccess
+
+ENV APP_ENV=production
+EXPOSE 80

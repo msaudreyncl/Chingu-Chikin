@@ -3,7 +3,7 @@ $productName = $product['name'];
 $productUrl = base_url('menu/product') . '?id=' . (int) $product['product_id'];
 $canOrder = $product['base_price'] !== null;
 $imagePath = $product['image_path'] ?? '';
-$imageUrl = $imagePath && $imagePath !== 'public/assets/images/placeholder.jpg' ? base_url($imagePath) : '';
+$imageUrl = $imagePath && $imagePath !== 'public/assets/images/placeholder.jpg' ? image_url($imagePath) : '';
 $serving = $product['serving_label'] ?? '';
 $serving = preg_match('/^(?:\d+\s*(?:pcs?\.?|pieces?)|for\s+\d.+)$/i', trim($serving)) ? $serving : '';
 ?>

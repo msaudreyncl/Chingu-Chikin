@@ -59,7 +59,7 @@ $placeholder = base_url('public/assets/images/placeholder.jpg');
             <ul class="ct-list">
                 <?php foreach ($cart as $cartKey => $item):
                     $qty = (int) $item['quantity'];
-                    $img = !empty($item['image_path']) ? base_url($item['image_path']) : null;
+                    $img = !empty($item['image_path']) ? image_url($item['image_path']) : null;
                 ?>
                     <li class="ct-item">
                         <div class="ct-thumb">

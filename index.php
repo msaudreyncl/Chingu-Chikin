@@ -15,13 +15,22 @@ declare(strict_types=1);
 
 // ── Bootstrap ────────────────────────────────────────────────
 ini_set('display_errors', '0');
-$sessionStarted = session_start([
-    'name' => 'ChinguChikinDBMS',
-    'use_strict_mode' => true,
-    'cookie_httponly' => true,
-    'cookie_samesite' => 'Lax',
-    'cookie_secure' => !empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off',
-]);
+date_default_timezone_set('Asia/Manila');
+require_once __DIR__ . '/config/hosted-sessions.php';
+try {
+    configureHostedSessions();
+    $sessionStarted = session_start([
+        'name' => 'ChinguChikinDBMS',
+        'use_strict_mode' => true,
+        'cookie_httponly' => true,
+        'cookie_samesite' => 'Lax',
+        'cookie_secure' => getenv('APP_ENV') === 'production' || (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off'),
+    ]);
+
+} catch (Throwable $error) {
+    error_log('Session configuration or startup failed.');
+    $sessionStarted = false;
+}
 
 require_once __DIR__ . '/config/database.php';
 require_once __DIR__ . '/middleware/Auth.php';
@@ -34,7 +43,7 @@ require_once __DIR__ . '/helpers/validation.php';
 $uri      = (parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) ?: '/');
 $uri      = ltrim($uri, '/');
 // Remove the sub-directory prefix when running inside /Chingu-Chikin/
-$baseDir  = trim(dirname($_SERVER['SCRIPT_NAME']), '/');
+$baseDir  = trim(base_url(), '/');
 if ($baseDir !== '' && ($uri === $baseDir || str_starts_with($uri, $baseDir . '/'))) {
     $uri = ltrim(substr($uri, strlen($baseDir)), '/');
 }
